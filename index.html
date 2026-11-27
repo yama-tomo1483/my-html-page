@@ -33,28 +33,40 @@
   .lcd-row + .lcd-row { margin-top: 6px; border-top: 1px solid rgba(57,255,20,0.12); padding-top: 4px; }
   .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .neu-btn {
-    height: 76px; border: none; border-radius: 22px; background: #e6e9ef;
+    height: 76px; border: 2px solid transparent; border-radius: 22px; background: #e6e9ef;
     box-shadow: 6px 6px 14px #c5c9d1, -6px -6px 14px #ffffff;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     font-size: 15px; font-weight: 800; color: #2d3436; cursor: pointer;
-    transition: all 0.08s ease;
+    transition: all 0.1s ease;
   }
-  .neu-btn:active {
-    box-shadow: inset 4px 4px 8px #c5c9d1, inset -4px -4px 8px #ffffff;
-    transform: scale(0.98);
+  .neu-btn:active, .neu-btn.pressed {
+    background: #dfe3ea;
+    border-color: #9aa5b1;
+    box-shadow: inset 5px 5px 10px #bfc4cd, inset -5px -5px 10px #ffffff;
+    color: #52606d;
+    transform: scale(0.97);
   }
   .led-icon {
     width: 14px; height: 14px; border-radius: 4px; border: 2px solid #8395a7;
-    display: inline-block; flex-shrink: 0;
+    display: inline-block; flex-shrink: 0; transition: all 0.1s ease;
   }
-  .led-icon.on { background: #2ecc71; border-color: #27ae60; box-shadow: 0 0 8px #2ecc71; }
+  .neu-btn:active .led-icon, .neu-btn.pressed .led-icon {
+    background: #9aa5b1; border-color: #7b8794;
+  }
+  .led-icon.on { background: #2ecc71 !important; border-color: #27ae60 !important; box-shadow: 0 0 8px #2ecc71; }
   .connect-btn {
-    width: 100%; height: 54px; border: none; border-radius: 27px; background: #e6e9ef;
+    width: 100%; height: 54px; border: 2px solid transparent; border-radius: 27px; background: #e6e9ef;
     box-shadow: 6px 6px 14px #c5c9d1, -6px -6px 14px #ffffff;
     display: flex; align-items: center; justify-content: center; gap: 10px;
     font-size: 16px; font-weight: 800; color: #27ae60; cursor: pointer;
+    transition: all 0.1s ease;
   }
-  .connect-btn:active { box-shadow: inset 4px 4px 8px #c5c9d1, inset -4px -4px 8px #ffffff; }
+  .connect-btn:active, .connect-btn.pressed {
+    background: #dfe3ea;
+    border-color: #9aa5b1;
+    box-shadow: inset 5px 5px 10px #bfc4cd, inset -5px -5px 10px #ffffff;
+    transform: scale(0.98);
+  }
   .dot { width: 12px; height: 12px; border-radius: 50%; background: #27ae60; box-shadow: 0 0 6px #27ae60; }
   .dot.connected { background: #e74c3c; box-shadow: 0 0 6px #e74c3c; }
   .connect-btn.connected { color: #e74c3c; }
@@ -74,14 +86,14 @@
   </div>
 
   <div class="btn-grid">
-    <button class="neu-btn" onclick="sendCmd('RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
-    <button class="neu-btn" onclick="sendCmd('MENU')"><span class="led-icon"></span><span>MENU</span></button>
-    <button class="neu-btn" onclick="sendCmd('DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
-    <button class="neu-btn" onclick="sendCmd('UP')"><span class="led-icon"></span><span>↑ UP</span></button>
+    <button class="neu-btn" onclick="pressBtn(this, 'RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
+    <button class="neu-btn" onclick="pressBtn(this, 'MENU')"><span class="led-icon"></span><span>MENU</span></button>
+    <button class="neu-btn" onclick="pressBtn(this, 'DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
+    <button class="neu-btn" onclick="pressBtn(this, 'UP')"><span class="led-icon"></span><span>↑ UP</span></button>
   </div>
 
   <div>
-    <button class="connect-btn" id="connBtn" onclick="toggleConnect()">
+    <button class="connect-btn" id="connBtn" onclick="pressConnect(this)">
       <span class="dot" id="connDot"></span>
       <span id="connText">本機と通信開始</span>
     </button>
@@ -95,6 +107,21 @@ const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
 let device = null, rxChar = null, txChar = null, rxBuf = "";
+
+function animatePress(el) {
+  el.classList.add("pressed");
+  setTimeout(() => el.classList.remove("pressed"), 160);
+}
+
+function pressBtn(el, cmd) {
+  animatePress(el);
+  sendCmd(cmd);
+}
+
+function pressConnect(el) {
+  animatePress(el);
+  toggleConnect();
+}
 
 async function toggleConnect() {
   if (device && device.gatt.connected) {
