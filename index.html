@@ -105,14 +105,14 @@
   </div>
 
   <div class="btn-grid">
-    <button class="neu-btn" onpointerdown="animatePress(this)" onclick="pressBtn(this, 'RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
-    <button class="neu-btn" onpointerdown="animatePress(this)" onclick="pressBtn(this, 'MENU')"><span class="led-icon"></span><span>MENU</span></button>
-    <button class="neu-btn" onpointerdown="animatePress(this)" onclick="pressBtn(this, 'DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
-    <button class="neu-btn" onpointerdown="animatePress(this)" onclick="pressBtn(this, 'UP')"><span class="led-icon"></span><span>↑ UP</span></button>
+    <button class="neu-btn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressBtn(this, 'RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
+    <button class="neu-btn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressBtn(this, 'MENU')"><span class="led-icon"></span><span>MENU</span></button>
+    <button class="neu-btn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressBtn(this, 'DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
+    <button class="neu-btn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressBtn(this, 'UP')"><span class="led-icon"></span><span>↑ UP</span></button>
   </div>
 
   <div>
-    <button class="connect-btn" id="connBtn" onpointerdown="animatePress(this)" onclick="pressConnect(this)">
+    <button class="connect-btn" id="connBtn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressConnect(this)">
       <span class="dot" id="connDot"></span>
       <span id="connText">本機と通信開始</span>
     </button>
@@ -134,36 +134,38 @@ async function requestWakeLock() {
       wakeLock = await navigator.wakeLock.request("screen");
       document.getElementById("wakeBadge").innerText = "☀︎ 画面常時点灯ON";
       document.getElementById("wakeBadge").classList.add("active");
-      wakeLock.addEventListener("release", () => {
+      wakeLock.addEventListener("release", function() {
         document.getElementById("wakeBadge").innerText = "☀︎ スリープ防止待機";
         document.getElementById("wakeBadge").classList.remove("active");
       });
     }
   } catch (e) {}
 }
-document.addEventListener("visibilitychange", () => {
+document.addEventListener("visibilitychange", function() {
   if (document.visibilityState === "visible") requestWakeLock();
 });
 window.addEventListener("load", requestWakeLock);
 
 function initAudio() {
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
 }
 
 function playPhoneAlert(isWarning) {
-  if ("vibrate" in navigator) {
-    if (isWarning) navigator.vibrate(new Array(300, 100, 300, 100, 500));
-    else           navigator.vibrate(new Array(200, 100, 200));
-  }
   try {
+    if ("vibrate" in navigator) {
+      if (isWarning) navigator.vibrate(Array.of(300, 100, 300, 100, 500));
+      else           navigator.vibrate(Array.of(200, 100, 200));
+    }
     initAudio();
     if (!audioCtx) return;
-    const notes = isWarning ? new Array(880, 740, 880, 740) : new Array(523, 659, 784, 1047);
-    notes.forEach((freq, i) => {
+    const notes = isWarning ? Array.of(880, 740, 880, 740) : Array.of(523, 659, 784, 1047);
+    notes.forEach(function(freq, i) {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "sine";
@@ -179,7 +181,7 @@ function playPhoneAlert(isWarning) {
 
 function animatePress(el) {
   el.classList.add("pressed");
-  setTimeout(() => el.classList.remove("pressed"), 180);
+  setTimeout(function() { el.classList.remove("pressed"); }, 200);
 }
 
 function pressBtn(el, cmd) {
@@ -190,6 +192,7 @@ function pressBtn(el, cmd) {
 }
 
 function pressConnect(el) {
+  document.getElementById("statusMsg").innerText = "ボタン反応OK！検索開始...";
   initAudio();
   requestWakeLock();
   animatePress(el);
@@ -202,10 +205,10 @@ async function toggleConnect() {
     return;
   }
   try {
-    document.getElementById("statusMsg").innerText = "デバイス検索中...";
+    const filterObj = { services: Array.of(SERVICE_UUID) };
     device = await navigator.bluetooth.requestDevice({
-      filters: new Array({ services: new Array(SERVICE_UUID) }),
-      optionalServices: new Array(SERVICE_UUID)
+      filters: Array.of(filterObj),
+      optionalServices: Array.of(SERVICE_UUID)
     });
     device.addEventListener("gattserverdisconnected", onDisconnected);
     const server = await device.gatt.connect();
@@ -218,11 +221,11 @@ async function toggleConnect() {
     document.getElementById("connBtn").classList.add("connected");
     document.getElementById("connDot").classList.add("connected");
     document.getElementById("connText").innerText = "通信切断";
-    document.getElementById("statusMsg").innerText = (device.name || "本機") + " と接続中";
-    document.getElementById("devName").innerText = device.name || "CONNECTED";
-    document.getElementById("line1").innerText = "CONNECTED";
-    document.getElementById("line2").innerText = "SYNCING...";
-  } catch (e) {document.getElementById("statusMsg").innerText = "接続キャンセル / 再試行してください";
+    document.getElementById("statusMsg").innerText = (device.name || "本機") + " と接続中";document.getElementById("devName").innerText = device.name || "CONNECTED";
+document.getElementById("line1").innerText = "CONNECTED";
+document.getElementById("line2").innerText = "SYNCING...";
+} catch (e) {
+document.getElementById("statusMsg").innerText = "接続エラー: " + e.message;
 }
 }
 function onDisconnected() {
