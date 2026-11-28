@@ -81,16 +81,18 @@ async function reqWL(){
   }catch(e){}
 }
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")reqWL();});
-window.addEventListener("load",reqWL);
 
 function playAlert(warn){
   try{
-    if("vibrate" in navigator)navigator.vibrate(warn?Array.of(300,100,300):Array.of(200,100,200));
+    if("vibrate" in navigator){
+      if(warn)navigator.vibrate(300);
+      else navigator.vibrate(200);
+    }
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!ac&&AC)ac=new AC();
     if(ac&&ac.state==="suspended")ac.resume();
     if(!ac)return;
-    const ns=warn?Array.of(880,740,880):Array.of(523,659,784,1047);
+    const ns=warn?new Array(880,740,880):new Array(523,659,784,1047);
     ns.forEach(function(f,i){
       const o=ac.createOscillator(),g=ac.createGain();
       o.frequency.value=f;
@@ -106,17 +108,33 @@ function anim(el){
   el.classList.add("pressed");
   setTimeout(function(){el.classList.remove("pressed");},220);
 }
-function pressBtn(el,cmd){anim(el);reqWL();sendCmd(cmd);}
-function pressConnect(el){anim(el);reqWL();togConn();}
+function pressBtn(el,cmd){
+  anim(el);
+  reqWL();
+  sendCmd(cmd);
+}
+function pressConnect(el){
+  anim(el);
+  togConn();
+}
 
 async function togConn(){
-  if(dev&&dev.gatt.connected){dev.gatt.disconnect();return;}
+  if(dev&&dev.gatt&&dev.gatt.connected){
+    dev.gatt.disconnect();
+    return;
+  }
+  const st=document.getElementById("statusMsg");
+  st.innerText="Bluetooth検索を開いています...";
+  if(!navigator.bluetooth){
+    st.innerText="エラー: Bluefyブラウザで開いてください";
+    return;
+  }
   try{
-    document.getElementById("statusMsg").innerText="デバイス検索中...";
     dev=await navigator.bluetooth.requestDevice({
-      filters:Array.of({services:Array.of(S_UUID)}),
-      optionalServices:Array.of(S_UUID)
+      acceptAllDevices:true,
+      optionalServices:new Array(S_UUID)
     });
+    st.innerText="接続中...";
     dev.addEventListener("gattserverdisconnected",onDisc);
     const sv=await dev.gatt.connect();
     const sr=await sv.getPrimaryService(S_UUID);
@@ -127,12 +145,13 @@ async function togConn(){
     document.getElementById("connBtn").classList.add("connected");
     document.getElementById("connDot").classList.add("connected");
     document.getElementById("connText").innerText="通信切断";
-    document.getElementById("statusMsg").innerText=(dev.name||"本機")+" 接続中";
+    st.innerText=(dev.name||"KONAHIKI MEISTER SB")+" 接続中";
     document.getElementById("devName").innerText=dev.name||"CONNECTED";
     document.getElementById("line1").innerText="CONNECTED";
     document.getElementById("line2").innerText="SYNCING...";
+    reqWL();
   }catch(e){
-    document.getElementById("statusMsg").innerText="エラー: "+e.message;
+    st.innerText="接続結果: "+(e.message||e);
   }
 }
 
@@ -173,8 +192,8 @@ function updLcd(s){
       if(d.menu===0){l1.innerText="Ready for mill";l2.innerText="Mill Speed : "+d.sp;}
       else if(d.menu===1){l1.innerText="Speed Setting";l2.innerText="  SPEED = "+d.sp;}
       else if(d.menu===2){l1.innerText="Time Setting";l2.innerText=d.tm===0?"  TIME = Off":"  TIME = "+d.tm+"min";}
-      else if(d.menu===3){l1.innerText="Empty Auto Stop";l2.innerText=d.em===0?"  TIME = Off":"  TIME = "+d.em+"min";}
-      else if(d.menu===4){l1.innerText="Buzzer Volume";l2.innerText=d.vl===0?"  VOLUME = Off":"  VOLUME = "+d.vl;}else if(d.menu>=90){l1.innerText="Total Run Time";l2.innerText="  "+d.hr+" Hours";}
+      else if(d.menu===3){l1.innerText="Empty Auto Stop";l2.innerText=d.em===0?"  TIME = Off":"  TIME = "+d.em+"min";}else if(d.menu===4){l1.innerText="Buzzer Volume";l2.innerText=d.vl===0?"  VOLUME = Off":"  VOLUME = "+d.vl;}
+else if(d.menu>=90){l1.innerText="Total Run Time";l2.innerText="  "+d.hr+" Hours";}
 }
 }catch(e){}
 }
