@@ -1,606 +1,304 @@
-#include <Wire.h>
-#include <LiquidCrystal_I2C.h>
-#include <EEPROM.h>
-#include <BLEDevice.h>
-#include <BLEServer.h>
-#include <BLEUtils.h>
-#include <BLE2902.h>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KONAHIKI MEISTER</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100dvh;
+    background: #eef0f4; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    display: flex; justify-content: center; align-items: center; overflow: hidden;
+  }
+  .panel {
+    width: 92%; max-width: 360px; height: 95dvh; max-height: 660px;
+    background: #e6e9ef; border-radius: 28px;
+    box-shadow: 10px 10px 24px #c8ccd4, -10px -10px 24px #ffffff;
+    padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: #636e72; }
+  .badge { background: #dfe3ea; padding: 3px 8px; border-radius: 10px; box-shadow: inset 2px 2px 4px #c5c9d1, inset -2px -2px 4px #ffffff; }
+  .badge.active { color: #27ae60; }
+  .manual-link {
+    text-decoration: none; color: #2d3436; background: #e6e9ef; padding: 4px 10px; border-radius: 12px;
+    box-shadow: 3px 3px 6px #c5c9d1, -3px -3px 6px #ffffff; font-size: 11px; font-weight: 800;
+  }
+  .manual-link:active { box-shadow: inset 2px 2px 4px #c5c9d1, inset -2px -2px 4px #ffffff; }
+  .header { text-align: center; margin-top: -4px; }
+  .title { font-size: 21px; font-weight: 800; letter-spacing: 2px; color: #2d3436; line-height: 1.15; margin: 0; }
+  .subtitle { font-size: 10px; font-weight: 700; letter-spacing: 3.5px; color: #636e72; margin-top: 3px; }
+  .lcd {
+    background: #0d170d; border-radius: 12px; padding: 10px 14px;
+    border: 3px solid #2c352c; box-shadow: inset 0 3px 8px rgba(0,0,0,0.85);
+    font-family: "Courier New", Courier, monospace; color: #39ff14;
+    text-shadow: 0 0 6px rgba(57, 255, 20, 0.65);
+  }
+  .lcd-row {
+    font-size: 17px; font-weight: bold; letter-spacing: 1px;
+    height: 23px; line-height: 23px; white-space: pre; overflow: hidden;
+  }
+  .lcd-row + .lcd-row { margin-top: 5px; border-top: 1px solid rgba(57,255,20,0.12); padding-top: 4px; }
+  .lcd-footer {
+    display: flex; justify-content: space-between; font-size: 11px; color: rgba(57, 255, 20, 0.75);
+    margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgba(57,255,20,0.2);
+  }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+  .neu-btn {
+    height: 72px; border: 2px solid transparent; border-radius: 22px; background: #e6e9ef;
+    box-shadow: 6px 6px 14px #c5c9d1, -6px -6px 14px #ffffff;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 15px; font-weight: 800; color: #2d3436; cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  .neu-btn:active, .neu-btn.pressed {
+    background: #dfe3ea; border-color: #9aa5b1;
+    box-shadow: inset 5px 5px 10px #bfc4cd, inset -5px -5px 10px #ffffff;
+    color: #52606d; transform: scale(0.97);
+  }
+  .led-icon {
+    width: 14px; height: 14px; border-radius: 4px; border: 2px solid #8395a7;
+    display: inline-block; flex-shrink: 0; transition: all 0.1s ease;
+  }
+  .neu-btn:active .led-icon, .neu-btn.pressed .led-icon { background: #9aa5b1; border-color: #7b8794; }
+  .led-icon.on { background: #2ecc71 !important; border-color: #27ae60 !important; box-shadow: 0 0 8px #2ecc71; }
+  .connect-btn {
+    width: 100%; height: 52px; border: 2px solid transparent; border-radius: 26px; background: #e6e9ef;
+    box-shadow: 6px 6px 14px #c5c9d1, -6px -6px 14px #ffffff;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 16px; font-weight: 800; color: #27ae60; cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  .connect-btn:active, .connect-btn.pressed {
+    background: #dfe3ea; border-color: #9aa5b1;
+    box-shadow: inset 5px 5px 10px #bfc4cd, inset -5px -5px 10px #ffffff;
+    transform: scale(0.98);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #27ae60; box-shadow: 0 0 6px #27ae60; }
+  .dot.connected { background: #e74c3c; box-shadow: 0 0 6px #e74c3c; }
+  .connect-btn.connected { color: #e74c3c; }
+  .status-txt { text-align: center; font-size: 11px; color: #636e72; font-weight: 600; margin-top: 5px; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="top-bar">
+    <span class="badge" id="wakeBadge">☀︎ スリープ防止待機</span>
+    <a class="manual-link" href="./manual.pdf" target="_blank" rel="noopener">📖 取扱説明書</a>
+  </div>
+
+  <div class="header">
+    <h1 class="title">KONAHIKI<br>MEISTER</h1>
+    <div class="subtitle">CONTROL PANEL</div>
+  </div>
+
+  <div class="lcd">
+    <div class="lcd-row" id="line1">DISCONNECTED</div>
+    <div class="lcd-row" id="line2">READY TO CONNECT</div>
+    <div class="lcd-footer">
+      <span id="devName">NO DEVICE</span>
+      <span id="totalHours">TOTAL: --- H</span>
+    </div>
+  </div>
+
+  <div class="btn-grid">
+    <button class="neu-btn" onclick="pressBtn(this, 'RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
+    <button class="neu-btn" onclick="pressBtn(this, 'MENU')"><span class="led-icon"></span><span>MENU</span></button>
+    <button class="neu-btn" onclick="pressBtn(this, 'DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
+    <button class="neu-btn" onclick="pressBtn(this, 'UP')"><span class="led-icon"></span><span>↑ UP</span></button>
+  </div>
+
+  <div>
+    <button class="connect-btn" id="connBtn" onclick="pressConnect(this)">
+      <span class="dot" id="connDot"></span>
+      <span id="connText">本機と通信開始</span>
+    </button>
+    <div class="status-txt" id="statusMsg">Bluefyで接続してください</div>
+  </div>
+</div>
+
+<script>
+const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+let device = null, rxChar = null, txChar = null, rxBuf = "";
+let wakeLock = null, prevRun = 0, audioCtx = null;
 
 // ==========================================
-// 1. 中華製 Nano ESP32-S3 (TZT) 生GPIOピン定義（確定版）
+// 1. 自動スリープ防止 (Wake Lock)
 // ==========================================
-const int PIN_FET        = 6;    // D3 -> GPIO6: モーターFET PWM出力
-const int PIN_SW_RUN     = 7;    // D4 -> GPIO7: RUN / HOLD スイッチ
-const int PIN_SW_MENU    = 8;    // D5 -> GPIO8: MENU スイッチ
-const int PIN_SW_DOWN    = 9;    // D6 -> GPIO9: ↓ (DOWN) スイッチ
-const int PIN_SW_UP      = 10;   // D7 -> GPIO10: ↑ (UP) スイッチ
-const int PIN_IR_LED     = 18;   // D9 -> GPIO18: 赤外線LED制御 (常時ON)
-const int PIN_SPEAKER    = 21;   // D10 -> GPIO21: スピーカー
-const int PIN_PANEL_LED  = 38;   // D11 -> GPIO38: お知らせLED (SENSOR LED)
-
-const int PIN_THERMISTOR = 2;    // A1 -> GPIO2: サーミスター (3.3V分圧)
-const int PIN_PHOTO      = 3;    // A2 -> GPIO3: フォトトランジスター (3.3V分圧)
-const int PIN_I2C_SDA    = 11;   // A4 -> GPIO11: LCD SDA
-const int PIN_I2C_SCL    = 12;   // A5 -> GPIO12: LCD SCL
-
-// ==========================================
-// 2. センサー補正・システム定数
-// ==========================================
-const float PHOTO_SCALE    = 4.0; // 12bit(0-4095)をNano(0-1023)相当に換算
-const int MAX_SAFE_TEMP    = 70;
-const int LONG_PRESS_DELAY = 500;
-const int AUTO_REPEAT_RATE = 150;
-const int HOUR_SLOT_START  = 16;
-const int HOUR_SLOT_COUNT  = 16;
-const uint16_t HOUR_MAGIC  = 0xB66B;
-
-// ==========================================
-// 3. Web Bluetooth (BLE) UUID定義
-// ==========================================
-#define SERVICE_UUID           "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
-#define CHARACTERISTIC_UUID_RX "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
-#define CHARACTERISTIC_UUID_TX "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
-
-BLEServer *pServer = NULL;
-BLECharacteristic *pTxCharacteristic = NULL;
-bool deviceConnected = false;
-bool oldDeviceConnected = false;
-
-LiquidCrystal_I2C lcd(0x27, 16, 2);
-
-// ==========================================
-// 状態変数
-// ==========================================
-int speedLevel = 5, runtimeMinutes = 0, emptyTimerMinutes = 3, volumeLevel = 5, autoCalculatedThreshold = 1;
-int currentMenuMode = 0, pipeFullCounter = 0, runDisplayToggleMode = 0, currentHourSlot = 0;
-int lastDisplayedTemp = -999, lastAmbValueForMark = 1000, currentMotorTemp = 25;
-int currentValL = 160, currentValV = 500;
-bool isMotorRunning = false, isEmergency = false, isPowderEmptyCounting = false;
-
-unsigned long totalRunSeconds = 0, lastSavedSeconds = 0, lastOneSecTick = 0;
-unsigned long lastTempCheckTime = 0, lastButtonTime = 0, motorStartTime = 0;
-unsigned long powderEmptyStartTime = 0, lastPowderCheckTime = 0, lastMarkCheckTime = 0, lastLcdRefreshTime = 0;
-unsigned long lastBleNotifyTime = 0;
-
-const int speedPWM[] = {0, 204, 217, 230, 242, 255};
-byte mark0_dia[]  = { B00100, B00100, B01110, B11111, B01110, B00100, B00000, B00000 };
-byte mark1_waku[] = { B11111, B10101, B10101, B11111, B10101, B10101, B11111, B00000 };
-byte mark2_half[] = { B11111, B11111, B10101, B11111, B10101, B11111, B11111, B00000 };
-byte mark3_full[] = { B11111, B11111, B11111, B11111, B11111, B11111, B11111, B00000 };
-
-void startMotorSequence();
-void stopMotor(int reason);
-void updateDisplay();
-
-// ==========================================
-// EEPROM 設定保存・読込
-// ==========================================
-void saveSettingsToEEPROM() {
-  EEPROM.write(0, speedLevel);
-  EEPROM.write(1, runtimeMinutes);
-  EEPROM.write(2, emptyTimerMinutes);
-  EEPROM.write(4, volumeLevel);
-  EEPROM.write(5, autoCalculatedThreshold);
-  EEPROM.commit();
-}
-
-void saveTotalRunTimeToEEPROM() {
-  currentHourSlot = (currentHourSlot + 1) % HOUR_SLOT_COUNT;
-  int addr = HOUR_SLOT_START + (currentHourSlot * 8);
-  EEPROM.put(addr, HOUR_MAGIC);
-  EEPROM.put(addr + 2, totalRunSeconds);
-  EEPROM.commit();
-  lastSavedSeconds = totalRunSeconds;
-}
-
-void loadSettingsFromEEPROM() {
-  int s = EEPROM.read(0), t = EEPROM.read(1), p = EEPROM.read(2), v = EEPROM.read(4), th = EEPROM.read(5);
-  if (s >= 1 && s <= 5) speedLevel = s;
-  if (t >= 0 && t <= 180) runtimeMinutes = t;
-  if (p >= 0 && p <= 10) emptyTimerMinutes = p;
-  if (v >= 0 && v <= 5) volumeLevel = v;
-  autoCalculatedThreshold = (th >= 1 && th <= 3) ? th : 1;
-
-  unsigned long maxSec = 0; int bestSlot = 0; bool foundValid = false;
-  for (int i = 0; i < HOUR_SLOT_COUNT; i++) {
-    int addr = HOUR_SLOT_START + (i * 8); uint16_t magic = 0; unsigned long sec = 0;
-    EEPROM.get(addr, magic); EEPROM.get(addr + 2, sec);
-    if (magic == HOUR_MAGIC && sec <= 360000000UL && (!foundValid || sec >= maxSec)) {
-      maxSec = sec; bestSlot = i; foundValid = true;
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      document.getElementById("wakeBadge").innerText = "☀︎ 画面常時点灯ON";
+      document.getElementById("wakeBadge").classList.add("active");
+      wakeLock.addEventListener("release", () => {
+        document.getElementById("wakeBadge").innerText = "☀︎ スリープ防止待機";
+        document.getElementById("wakeBadge").classList.remove("active");
+      });
     }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") requestWakeLock();
+});
+window.addEventListener("load", requestWakeLock);
+
+// ==========================================
+// 2. スマホ側アラーム音 ＆ バイブ通知
+// ==========================================
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
   }
-  if (foundValid) { totalRunSeconds = maxSec; lastSavedSeconds = maxSec; currentHourSlot = bestSlot; }
-  else { totalRunSeconds = 0; lastSavedSeconds = 0; currentHourSlot = 0; saveTotalRunTimeToEEPROM(); }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playPhoneAlert(isWarning) {
+  if ("vibrate" in navigator) {
+    navigator.vibrate(isWarning ? [300, 100, 300, 100, 500] : [200, 100, 200]);
+  }
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const notes = isWarning ? [880, 740, 880, 740] :;
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.16 + 0.14);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i * 0.16);
+      osc.stop(audioCtx.currentTime + i * 0.16 + 0.15);
+    });
+  } catch (e) {}
 }
 
 // ==========================================
-// サウンド・メロディ再生
+// 3. ボタン演出 ＆ BLE通信（UUID検索で何号機でも接続）
 // ==========================================
-void myTone(int freq, int ms, int mode) {
-  if (volumeLevel <= 0 && !isEmergency) { digitalWrite(PIN_SPEAKER, LOW); return; }
-  int vol = isEmergency ? 5 : (mode == 1 ? volumeLevel : 1);
-  long pUs = 1000000L / freq;
-  long onUs = (vol == 2) ? 18 : (vol == 3 ? pUs * 8 / 100 : (vol == 4 ? pUs * 22 / 100 : (vol >= 5 ? pUs * 50 / 100 : 5)));
-  if (onUs < 4) onUs = 4; if (onUs > pUs - 4) onUs = pUs - 4;
-  long offUs = pUs - onUs;
-  unsigned long start = millis();
-  while (millis() - start < (unsigned long)ms) {
-    digitalWrite(PIN_SPEAKER, HIGH); delayMicroseconds(onUs);
-    digitalWrite(PIN_SPEAKER, LOW);  delayMicroseconds(offUs);
+function animatePress(el) {
+  el.classList.add("pressed");
+  setTimeout(() => el.classList.remove("pressed"), 160);
+}
+
+function pressBtn(el, cmd) {
+  initAudio();
+  requestWakeLock();
+  animatePress(el);
+  sendCmd(cmd);
+}
+
+function pressConnect(el) {
+  initAudio();
+  requestWakeLock();
+  animatePress(el);
+  toggleConnect();
+}
+
+async function toggleConnect() {
+  if (device && device.gatt.connected) {
+    device.gatt.disconnect();
+    return;
+  }
+  try {
+    document.getElementById("statusMsg").innerText = "デバイス検索中...";
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [SERVICE_UUID] }],
+      optionalServices: [SERVICE_UUID]
+    });
+    device.addEventListener("gattserverdisconnected", onDisconnected);
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    rxChar = await service.getCharacteristic(RX_UUID);
+    txChar = await service.getCharacteristic(TX_UUID);
+    await txChar.startNotifications();
+    txChar.addEventListener("characteristicvaluechanged", onReceive);
+
+    document.getElementById("connBtn").classList.add("connected");
+    document.getElementById("connDot").classList.add("connected");
+    document.getElementById("connText").innerText = "通信切断";
+    document.getElementById("statusMsg").innerText = (device.name || "本機") + " と接続中";
+    document.getElementById("devName").innerText = device.name || "CONNECTED";
+    document.getElementById("line1").innerText = "CONNECTED";
+    document.getElementById("line2").innerText = "SYNCING...";
+  } catch (e) {
+    document.getElementById("statusMsg").innerText = "接続キャンセル / 再試行してください";
   }
 }
 
-void playMelody(int type) {
-  if (type == 0) {
-    int m[] = {523, 659, 784, 1047};
-    for (int i = 0; i < 4; i++) { myTone(m[i], 120, 0); delay(30); }
-    delay(1000);
-  } else if (type == 1) {
-    int n[] = {784,1047,1319,1568,1397,1319,1175,1397,1319,1175,1047,988,880,784,880,988,1047,1175,1319,1047,1175,784,1047,1319,1568,1760,1568,1397};
-    int b[] = {250,250,250,500,250,250,500,250,250,250,250,250,250,500,250,250,250,250,500,250,500,250,250,250,500,250,250,500};
-    for (int i = 0; i < 28; i++) { myTone(n[i], b[i], 1); delay(b[i] * 0.1); }
-  } else {
-    int n[] = {784, 880, 988, 1047, 1175, 1319, 1397, 1568, 1760, 1976, 1047, 1047};
-    int b[] = {90, 90, 90, 90, 90, 90, 130, 130, 130, 130, 350, 350};
-    for (int i = 0; i < 12; i++) { myTone(n[i], b[i], 1); delay(30); }
-  }
+function onDisconnected() {document.getElementById("connBtn").classList.remove("connected");
+document.getElementById("connDot").classList.remove("connected");
+document.getElementById("connText").innerText = "本機と通信開始";
+document.getElementById("statusMsg").innerText = "切断されました（Bluefyで再接続）";
+document.getElementById("devName").innerText = "NO DEVICE";
+document.getElementById("line1").innerText = "DISCONNECTED";
+document.getElementById("line2").innerText = "READY TO CONNECT";
+document.getElementById("runLed").classList.remove("on");
+prevRun = 0;
 }
-
-// ==========================================
-// BLE 通信コールバック
-// ==========================================
-void sendBleStatus() {
-  if (!deviceConnected || pTxCharacteristic == NULL) return;
-  int remMin = 0;
-  if (runtimeMinutes > 0) {
-    if (!isMotorRunning) remMin = runtimeMinutes;
-    else {
-      unsigned long totalMs = (unsigned long)runtimeMinutes * 60000UL, el = millis() - motorStartTime;
-      remMin = (el >= totalMs) ? 0 : (int)((totalMs - el + 59999UL) / 60000UL);
-    }
-  }
-  String payload = "{\"run\":" + String(isMotorRunning ? 1 : 0) +
-                   ",\"emg\":" + String(isEmergency ? 1 : 0) +
-                   ",\"menu\":" + String(currentMenuMode) +
-                   ",\"sp\":" + String(speedLevel) +
-                   ",\"tm\":" + String(runtimeMinutes) +
-                   ",\"rem\":" + String(remMin) +
-                   ",\"em\":" + String(emptyTimerMinutes) +
-                   ",\"vl\":" + String(volumeLevel) +
-                   ",\"th\":" + String(autoCalculatedThreshold) +
-                   ",\"tp\":" + String(currentMotorTemp) +
-                   ",\"l\":" + String(currentValL) +
-                   ",\"v\":" + String(currentValV) +
-                   ",\"hr\":" + String(totalRunSeconds / 3600UL) + "}\n";
-  pTxCharacteristic->setValue(payload.c_str());
-  pTxCharacteristic->notify();
-}
-
-class MyServerCallbacks: public BLEServerCallbacks {
-  void onConnect(BLEServer* pServer) { deviceConnected = true; }
-  void onDisconnect(BLEServer* pServer) { deviceConnected = false; }
-};
-
-class MyCallbacks: public BLECharacteristicCallbacks {
-  void onWrite(BLECharacteristic *pCharacteristic) {
-    String rx = pCharacteristic->getValue().c_str();
-    rx.trim();
-    if (rx.length() == 0) return;
-
-    if (rx == "RUN" || rx == "START") {
-      if (!isMotorRunning) startMotorSequence();
-      else stopMotor(0);
-    } else if (rx == "STOP") {
-      if (isMotorRunning) stopMotor(0);
-    } else if (rx == "MENU") {
-      if (!isMotorRunning) {
-        myTone(1200, 60, 0); lastButtonTime = millis();
-        currentMenuMode = (currentMenuMode >= 90) ? 0 : ((currentMenuMode >= 4) ? 0 : currentMenuMode + 1);
-        lcd.clear(); updateDisplay();
-      }
-    } else if (rx == "UP") {
-      if (!isMotorRunning && currentMenuMode >= 1 && currentMenuMode <= 4) {
-        lastButtonTime = millis();
-        if (currentMenuMode == 1 && speedLevel < 5) speedLevel++;
-        else if (currentMenuMode == 2) runtimeMinutes = (runtimeMinutes + 5 > 180) ? 0 : runtimeMinutes + 5;
-        else if (currentMenuMode == 3) emptyTimerMinutes = (emptyTimerMinutes + 1 > 10) ? 0 : emptyTimerMinutes + 1;
-        else if (currentMenuMode == 4 && volumeLevel < 5) volumeLevel++;
-        saveSettingsToEEPROM(); updateDisplay(); myTone(1300, 70, (currentMenuMode == 4) ? 1 : 0);
-      }
-    } else if (rx == "DOWN") {
-      if (!isMotorRunning && currentMenuMode >= 1 && currentMenuMode <= 4) {
-        lastButtonTime = millis();
-        if (currentMenuMode == 1 && speedLevel > 1) speedLevel--;
-        else if (currentMenuMode == 2) runtimeMinutes = (runtimeMinutes - 5 < 0) ? 180 : runtimeMinutes - 5;
-        else if (currentMenuMode == 3) emptyTimerMinutes = (emptyTimerMinutes - 1 < 0) ? 10 : emptyTimerMinutes - 1;
-        else if (currentMenuMode == 4 && volumeLevel > 0) volumeLevel--;
-        saveSettingsToEEPROM(); updateDisplay(); myTone(1100, 70, (currentMenuMode == 4) ? 1 : 0);
-      }
-    }
-    sendBleStatus();
-  }
-};// ==========================================
-// LCD 表示・センサーヘルパー
-// ==========================================
-void padRight16(String &s) {
-  while (s.length() < 16) s += " ";
-  if (s.length() > 16) s = s.substring(0, 16);
-}
-
-void updateDisplay() {
-  if (isMotorRunning) return;
-  String line1 = "", line2 = "";
-  if (currentMenuMode == 0)      { line1 = "Ready for mill";  line2 = "Mill Speed : " + String(speedLevel); }
-  else if (currentMenuMode == 1) { line1 = "Speed Setting";   line2 = "  SPEED = " + String(speedLevel); }
-  else if (currentMenuMode == 2) { line1 = "Time Setting";    line2 = (runtimeMinutes == 0) ? "  TIME = Off" : "  TIME = " + String(runtimeMinutes) + "min"; }
-  else if (currentMenuMode == 3) { line1 = "Empty Auto Stop"; line2 = (emptyTimerMinutes == 0) ? "  TIME = Off" : "  TIME = " + String(emptyTimerMinutes) + "min"; }
-  else if (currentMenuMode == 4) { line1 = "Buzzer Volume";   line2 = (volumeLevel == 0) ? "  VOLUME = Off" : "  VOLUME = " + String(volumeLevel); }
-  else if (currentMenuMode == 90){ line1 = "Total Run Time";  line2 = "  " + String(totalRunSeconds / 3600UL) + " Hours"; }
-  else if (currentMenuMode == 91){ line1 = "Edit Run Time *"; line2 = "  " + String(totalRunSeconds / 3600UL) + " Hours"; }
-  padRight16(line1); padRight16(line2);
-  lcd.setCursor(0, 0); lcd.print(line1);
-  lcd.setCursor(0, 1); lcd.print(line2);
-}
-
-void drawBrightnessMark(unsigned long now) {
-  lcd.setCursor(15, 0);
-  if (lastAmbValueForMark <= 50)       { if ((now / 500) % 2 == 0) lcd.write(0); else lcd.print(" "); }
-  else if (lastAmbValueForMark <= 100) lcd.write(1);
-  else if (lastAmbValueForMark <= 130) lcd.write(2);
-  else                                 lcd.write(3);
-}
-
-int readAvgAnalog(int pin) {
-  long sum = 0;
-  for (int i = 0; i < 10; i++) { sum += analogRead(pin); delayMicroseconds(15); }
-  return sum / 10;
-}
-
-int readPhotoScaled() {
-  int raw = readAvgAnalog(PIN_PHOTO);
-  int scaled = (int)((float)raw / PHOTO_SCALE);
-  return (scaled > 1023) ? 1023 : scaled;
-}
-
-int readMotorTempC() {
-  int val = readAvgAnalog(PIN_THERMISTOR);
-  if (val <= 0 || val >= 4095) return currentMotorTemp;
-  float res = 10000.0 * ((float)val / (4095.0 - (float)val));
-  return (int)(1.0 / (log(res / 10000.0) / 3950.0 + (1.0 / 298.15)) - 273.15);
-}
-
-// ==========================================
-// モーター制御
-// ==========================================
-void stopMotor(int reason) {
-  analogWrite(PIN_FET, 0); digitalWrite(PIN_IR_LED, LOW);
-  isMotorRunning = false; isPowderEmptyCounting = false; pipeFullCounter = 0;
-  lastDisplayedTemp = -999; runDisplayToggleMode = 0;
-  if (totalRunSeconds >= lastSavedSeconds + 60UL) saveTotalRunTimeToEEPROM();
-  lcd.clear(); digitalWrite(PIN_PANEL_LED, LOW);
-  if (reason == 0)      myTone(1000, 100, 0);
-  else if (reason == 1) { lcd.setCursor(0, 0); lcd.print("MILL FINISHED   "); playMelody(1); }
-  else if (reason == 2) { lcd.setCursor(0, 0); lcd.print("EMPTY AUTO STOP "); lcd.setCursor(0, 1); lcd.print("           !!   "); playMelody(2); }
-  else if (reason == 3) { lcd.setCursor(0, 0); lcd.print("!! PIPE FULL !! "); myTone(880, 300, 1); delay(100); myTone(880, 300, 1); delay(100); myTone(880, 600, 1); }
-  sendBleStatus();
-  delay(1500); currentMenuMode = 0; lcd.clear(); updateDisplay();
-}
-
-void emergencyStop() {
-  analogWrite(PIN_FET, 0); digitalWrite(PIN_IR_LED, LOW);
-  isMotorRunning = false; isEmergency = true; digitalWrite(PIN_PANEL_LED, HIGH);
-  if (totalRunSeconds > lastSavedSeconds) saveTotalRunTimeToEEPROM();
-  sendBleStatus();
-  lcd.clear(); lcd.setCursor(0, 0); lcd.print("MOTOR OVERHEAT !"); lcd.setCursor(0, 1); lcd.print("  WAIT COOL DOWN");
-  bool state = false;
-  while (true) { state = !state; myTone(state ? 880 : 740, 200, 1); delay(400); }
-}
-
-void startMotorSequence() {
-  if (isMotorRunning || isEmergency) return;
-  currentMenuMode = 0;
-  lcd.clear(); lcd.setCursor(0, 0); lcd.print("Calibrating...  ");
-  digitalWrite(PIN_IR_LED, HIGH); playMelody(0);
-  int target = speedPWM[speedLevel];
-  for (int s = 0; speedLevel > 0 && s <= target; s += 5) { analogWrite(PIN_FET, s); delay(35); }
-  analogWrite(PIN_FET, target);
-  isMotorRunning = true; motorStartTime = millis(); lastOneSecTick = millis();
-  isPowderEmptyCounting = false; pipeFullCounter = 0; lastTempCheckTime = 0; lastDisplayedTemp = -999;
-  lcd.clear();
-  sendBleStatus();
-}
-
-// ==========================================
-// SETUP & LOOP
-// ==========================================
-void setup() {
-  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL); // TZT ESP32-S3: SDA=11, SCL=12
-  lcd.init(); lcd.backlight();
-  EEPROM.begin(512);
-  analogReadResolution(12); // ESP32 12bit ADC
-
-  pinMode(PIN_SW_RUN, INPUT_PULLUP); pinMode(PIN_SW_MENU, INPUT_PULLUP);
-  pinMode(PIN_SW_DOWN, INPUT_PULLUP); pinMode(PIN_SW_UP, INPUT_PULLUP);
-  pinMode(PIN_FET, OUTPUT); pinMode(PIN_IR_LED, OUTPUT);
-  pinMode(PIN_SPEAKER, OUTPUT); pinMode(PIN_PANEL_LED, OUTPUT);
-  digitalWrite(PIN_FET, LOW); digitalWrite(PIN_IR_LED, LOW);
-
-  lcd.createChar(0, mark0_dia); lcd.createChar(1, mark1_waku);
-  lcd.createChar(2, mark2_half); lcd.createChar(3, mark3_full);
-
-  loadSettingsFromEEPROM();
-  currentMotorTemp = readMotorTempC();
-
-  // Web Bluetooth (BLE) 初期化（デバイス名：KONAHIKI MEISTER SB）
-  BLEDevice::init("KONAHIKI MEISTER SB");
-  pServer = BLEDevice::createServer();
-  pServer->setCallbacks(new MyServerCallbacks());
-  BLEService *pService = pServer->createService(SERVICE_UUID);
-  pTxCharacteristic = pService->createCharacteristic(CHARACTERISTIC_UUID_TX, BLECharacteristic::PROPERTY_NOTIFY);
-  pTxCharacteristic->addDescriptor(new BLE2902());
-  BLECharacteristic *pRxCharacteristic = pService->createCharacteristic(CHARACTERISTIC_UUID_RX, BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR);
-  pRxCharacteristic->setCallbacks(new MyCallbacks());
-  pService->start();
-  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
-  pAdvertising->addServiceUUID(SERVICE_UUID);
-  pAdvertising->setScanResponse(true);
-  BLEDevice::startAdvertising();
-
-  myTone(1000, 60, 0); delay(40); myTone(1500, 120, 0);
-  updateDisplay();
-}
-
-void loop() {
-  unsigned long now = millis();
-
-  if (!deviceConnected && oldDeviceConnected) {
-    delay(300);
-    pServer->startAdvertising();
-    oldDeviceConnected = deviceConnected;
-  }
-  if (deviceConnected && !oldDeviceConnected) {
-    oldDeviceConnected = deviceConnected;
-    sendBleStatus();
-  }
-
-  if (deviceConnected && (now - lastBleNotifyTime >= 1000UL)) {
-    lastBleNotifyTime = now;
-    sendBleStatus();
-  }
-
-  if (isMotorRunning && (now - lastOneSecTick >= 1000UL)) {
-    unsigned long elapsedSec = (now - lastOneSecTick) / 1000UL;
-    lastOneSecTick += elapsedSec * 1000UL;
-    totalRunSeconds += elapsedSec;
-    if (totalRunSeconds >= lastSavedSeconds + 1800UL) saveTotalRunTimeToEEPROM();
-  }
-
-  if (now - lastPowderCheckTime >= 100) {
-    lastPowderCheckTime = now;
-    if (!isMotorRunning) { digitalWrite(PIN_IR_LED, HIGH); delay(2); }
-    int valL = readPhotoScaled();
-    if (!isMotorRunning) { digitalWrite(PIN_IR_LED, LOW); }
-
-    if (now - lastMarkCheckTime >= 2000 || lastMarkCheckTime == 0) {
-      lastMarkCheckTime = now; lastAmbValueForMark = valL;
-    }
-
-    if (isMotorRunning && valL > 850) { if (++pipeFullCounter >= 100) { stopMotor(3); return; } }
-    else pipeFullCounter = 0;
-
-    int baseMID = 500;
-    if (valL <= 50) baseMID = 300; else if (valL <= 100) baseMID = 350; else if (valL <= 130) baseMID = 400;
-    int finalVALUE = baseMID + (autoCalculatedThreshold == 2 ? -100 : (autoCalculatedThreshold == 3 ? 100 : 0));
-
-    currentValL = valL;
-    currentValV = finalVALUE;
-
-    if (isMotorRunning) {
-      if (valL >= finalVALUE) { digitalWrite(PIN_PANEL_LED, HIGH); isPowderEmptyCounting = false; }
-      else {
-        digitalWrite(PIN_PANEL_LED, LOW);
-        if (emptyTimerMinutes != 0) {
-          if (!isPowderEmptyCounting) { powderEmptyStartTime = now; isPowderEmptyCounting = true; }
-          if (now - powderEmptyStartTime >= (unsigned long)emptyTimerMinutes * 60000UL) { stopMotor(2); return; }
-        }
-      }
-    } else digitalWrite(PIN_PANEL_LED, HIGH);
-
-    if (isMotorRunning && runDisplayToggleMode == 1) {
-      if (digitalRead(PIN_SW_UP) == LOW && (now - lastButtonTime >= 300)) {
-        lastButtonTime = now;
-        if (autoCalculatedThreshold == 3) autoCalculatedThreshold = 1; else if (autoCalculatedThreshold == 1) autoCalculatedThreshold = 2;
-        saveSettingsToEEPROM(); myTone(1400, 60, 0); lastDisplayedTemp = -999;
-      }
-      if (digitalRead(PIN_SW_DOWN) == LOW && (now - lastButtonTime >= 300)) {
-        lastButtonTime = now;
-        if (autoCalculatedThreshold == 2) autoCalculatedThreshold = 1; else if (autoCalculatedThreshold == 1) autoCalculatedThreshold = 3;
-        saveSettingsToEEPROM(); myTone(1000, 60, 0); lastDisplayedTemp = -999;
-      }
-      if (now - lastLcdRefreshTime >= 250 || lastDisplayedTemp == -999) {
-        lastLcdRefreshTime = now;
-        lcd.setCursor(0, 0); lcd.print("L:"); lcd.print(valL);
-        if (valL < 1000) lcd.print(" "); if (valL < 100) lcd.print(" "); if (valL < 10) lcd.print(" ");
-        lcd.print("         "); drawBrightnessMark(now);
-        lcd.setCursor(0, 1); lcd.print("V:"); lcd.print(finalVALUE);
-        if (finalVALUE < 1000) lcd.print(" "); if (finalVALUE < 100) lcd.print(" ");
-        lcd.print("  SET ");
-        if (autoCalculatedThreshold == 2) lcd.print("[HI] "); else if (autoCalculatedThreshold == 1) lcd.print("[MID]"); else lcd.print("[LOW]");
-        lastDisplayedTemp = -988;
-      }
-    } else if (isMotorRunning && runDisplayToggleMode == 0) {
-      lcd.setCursor(0, 0); lcd.print("Mill : Speed "); lcd.print(speedLevel); lcd.print(" "); drawBrightnessMark(now);
-      if (now - lastTempCheckTime >= 60000 || lastDisplayedTemp == -999 || lastDisplayedTemp == -988) {
-        lastTempCheckTime = now; currentMotorTemp = readMotorTempC(); lastDisplayedTemp = currentMotorTemp;
-      }lcd.setCursor(0, 1); lcd.print("T:");
-if (runtimeMinutes == 0) lcd.print("Off ");
-else {
-unsigned long totalMs = (unsigned long)runtimeMinutes * 60000UL, elapsedMs = now - motorStartTime;
-int remMin = (elapsedMs >= totalMs) ? 0 : (int)((totalMs - elapsedMs + 59999UL) / 60000UL);
-if (remMin < 10) { lcd.print(" "); lcd.print(remMin); lcd.print("  "); }
-else if (remMin < 100) { lcd.print(" "); lcd.print(remMin); lcd.print(" "); }
-else { lcd.print(remMin); lcd.print(" "); }
-}
-lcd.print("Motor:");
-if (currentMotorTemp < 10) lcd.print(" ");
-lcd.print(currentMotorTemp); lcd.write((char)223); lcd.print("C");
+function onReceive(e) {
+rxBuf += new TextDecoder().decode(e.target.value);
+let idx;
+while ((idx = rxBuf.indexOf("\n")) >= 0) {
+const line = rxBuf.slice(0, idx).trim();
+rxBuf = rxBuf.slice(idx + 1);
+if (line.startsWith("{")) updateLcdFromJson(line);
 }
 }
-if (isMotorRunning && readMotorTempC() >= MAX_SAFE_TEMP) { emergencyStop(); return; }
-if (isMotorRunning && runtimeMinutes > 0 && (now - motorStartTime >= (unsigned long)runtimeMinutes * 60000UL)) { stopMotor(1); return; }
-if (digitalRead(PIN_SW_RUN) == LOW) {
-delay(50);
-if (digitalRead(PIN_SW_RUN) == LOW) {
-if (isMotorRunning) { stopMotor(0); return; }
-else if (currentMenuMode == 0) { startMotorSequence(); return; }
+function updateLcdFromJson(jsonStr) {
+try {
+const d = JSON.parse(jsonStr);
+const l1 = document.getElementById("line1");
+const l2 = document.getElementById("line2");
+const led = document.getElementById("runLed");
+if (typeof d.hr !== "undefined") {
+document.getElementById("totalHours").innerText = "TOTAL: " + d.hr + " H";
 }
+if (d.emg === 1) {
+l1.innerText = "MOTOR OVERHEAT !";
+l2.innerText = "  WAIT COOL DOWN";
+led.classList.remove("on");
+if (prevRun === 1) playPhoneAlert(true);
+prevRun = 0;
+return;
 }
-if (isMotorRunning) {
-if (digitalRead(PIN_SW_MENU) == LOW) {
-delay(30);
-if (digitalRead(PIN_SW_MENU) == LOW) {
-unsigned long pressStart = millis(), releaseStart = 0; bool isLongPress = false;
-while (true) {
-if (digitalRead(PIN_SW_MENU) == LOW) { releaseStart = 0; if (millis() - pressStart >= 3000) { isLongPress = true; break; } }
-else { if (releaseStart == 0) releaseStart = millis(); if (millis() - releaseStart >= 50) break; }
-delay(10);
+// 運転中(1)から自動停止(0)に変わった瞬間にスマホからも通知
+if (prevRun === 1 && d.run === 0) {
+playPhoneAlert(false);
 }
-lastButtonTime = millis();
-if (isLongPress) {
-myTone(1600, 80, 0); delay(50); myTone(1600, 80, 0);
-runDisplayToggleMode = !runDisplayToggleMode; lcd.clear(); lastDisplayedTemp = -999;
+prevRun = d.run;
+if (d.run === 1) {
+led.classList.add("on");
+l1.innerText = "Mill : Speed " + d.sp;
+const tStr = (d.tm === 0) ? "Off " : (d.rem < 10 ? " " + d.rem + "  " : (d.rem < 100 ? " " + d.rem + " " : d.rem + " "));
+l2.innerText = "T:" + tStr + "Motor:" + d.tp + "°C";
 } else {
-myTone(1200, 60, 0);
-if (runDisplayToggleMode == 1) { runDisplayToggleMode = 0; lcd.clear(); lastDisplayedTemp = -999; }
+led.classList.remove("on");
+if (d.menu === 0) { l1.innerText = "Ready for mill"; l2.innerText = "Mill Speed : " + d.sp; }
+else if (d.menu === 1) { l1.innerText = "Speed Setting"; l2.innerText = "  SPEED = " + d.sp; }
+else if (d.menu === 2) { l1.innerText = "Time Setting"; l2.innerText = d.tm === 0 ? "  TIME = Off" : "  TIME = " + d.tm + "min"; }
+else if (d.menu === 3) { l1.innerText = "Empty Auto Stop"; l2.innerText = d.em === 0 ? "  TIME = Off" : "  TIME = " + d.em + "min"; }
+else if (d.menu === 4) { l1.innerText = "Buzzer Volume"; l2.innerText = d.vl === 0 ? "  VOLUME = Off" : "  VOLUME = " + d.vl; }
+else if (d.menu >= 90) { l1.innerText = "Total Run Time"; l2.innerText = "  " + d.hr + " Hours"; }
 }
-while (digitalRead(PIN_SW_MENU) == LOW) delay(10);
-delay(50);
+} catch (err) {}
 }
-}
+async function sendCmd(cmd) {
+if (!rxChar) {
+document.getElementById("statusMsg").innerText = "先に「本機と通信開始」を押してください";
 return;
 }
-if (currentMenuMode == 0 && digitalRead(PIN_SW_UP) == LOW && digitalRead(PIN_SW_DOWN) == LOW) {
-unsigned long comboStart = millis();
-while (digitalRead(PIN_SW_UP) == LOW && digitalRead(PIN_SW_DOWN) == LOW) {
-if (millis() - comboStart >= 3000) {
-currentMenuMode = 90; lastButtonTime = millis();
-myTone(1500, 70, 0); delay(40); myTone(1800, 90, 0);
-lcd.clear(); updateDisplay();
-while (digitalRead(PIN_SW_UP) == LOW || digitalRead(PIN_SW_DOWN) == LOW) delay(10);
-return;
-}
-delay(10);
-}
-}
-if (currentMenuMode == 90 && digitalRead(PIN_SW_MENU) == LOW && digitalRead(PIN_SW_UP) == LOW) {
-unsigned long unlockStart = millis();
-while (digitalRead(PIN_SW_MENU) == LOW && digitalRead(PIN_SW_UP) == LOW) {
-if (millis() - unlockStart >= 5000) {
-currentMenuMode = 91; lastButtonTime = millis();
-myTone(1600, 60, 0); delay(40); myTone(1800, 60, 0); delay(40); myTone(2000, 100, 0);
-lcd.clear(); updateDisplay();
-while (digitalRead(PIN_SW_MENU) == LOW || digitalRead(PIN_SW_UP) == LOW) delay(10);
-return;
-}
-delay(10);
-}
-}
-if (currentMenuMode == 91 && digitalRead(PIN_SW_MENU) == LOW && digitalRead(PIN_SW_DOWN) == LOW) {
-unsigned long resetStart = millis();
-while (digitalRead(PIN_SW_MENU) == LOW && digitalRead(PIN_SW_DOWN) == LOW) {
-if (millis() - resetStart >= 5000) {
-totalRunSeconds = 0; saveTotalRunTimeToEEPROM(); lastButtonTime = millis();
-myTone(2000, 80, 0); delay(40); myTone(1500, 80, 0); delay(40); myTone(1000, 150, 0);
-lcd.clear(); updateDisplay();
-while (digitalRead(PIN_SW_MENU) == LOW || digitalRead(PIN_SW_DOWN) == LOW) delay(10);
-return;
-}
-delay(10);
-}
-}
-unsigned long timeoutLimit = (currentMenuMode >= 90) ? 15000UL : 5000UL;
-if (currentMenuMode != 0 && (now - lastButtonTime >= timeoutLimit)) { currentMenuMode = 0; lcd.clear(); updateDisplay(); }
-if (digitalRead(PIN_SW_MENU) == LOW) {
-delay(30);
-if (digitalRead(PIN_SW_MENU) == LOW) {
-if (currentMenuMode >= 90) {
-unsigned long waitStart = millis();
-while (digitalRead(PIN_SW_MENU) == LOW && (millis() - waitStart < 150)) {
-if (digitalRead(PIN_SW_UP) == LOW || digitalRead(PIN_SW_DOWN) == LOW) return;
-delay(10);
-}
-}
-myTone(1200, 60, 0); lastButtonTime = millis();
-currentMenuMode = (currentMenuMode >= 90) ? 0 : ((currentMenuMode >= 4) ? 0 : currentMenuMode + 1);
-lcd.clear(); updateDisplay();
-while (digitalRead(PIN_SW_MENU) == LOW) delay(10);
-}
-}
-if (digitalRead(PIN_SW_UP) == LOW) {
-delay(30);
-if (digitalRead(PIN_SW_UP) == LOW) {
-if (currentMenuMode == 0 || currentMenuMode == 90) {
-unsigned long waitStart = millis();
-while (digitalRead(PIN_SW_UP) == LOW && (millis() - waitStart < 150)) {
-if (digitalRead(PIN_SW_DOWN) == LOW || digitalRead(PIN_SW_MENU) == LOW) return;
-delay(10);
-}
-}
-lastButtonTime = millis();
-if (currentMenuMode == 90) { while (digitalRead(PIN_SW_UP) == LOW) delay(10); return; }
-if (currentMenuMode == 91) {
-unsigned long pressStart = millis(), hours = totalRunSeconds / 3600UL;
-if (hours < 99999UL) { totalRunSeconds += 3600UL; saveTotalRunTimeToEEPROM(); updateDisplay(); myTone(1400, 50, 0); }
-while (digitalRead(PIN_SW_UP) == LOW) {
-if (millis() - pressStart >= LONG_PRESS_DELAY) {
-delay(AUTO_REPEAT_RATE); lastButtonTime = millis(); hours = totalRunSeconds / 3600UL;
-totalRunSeconds = (hours + 10UL <= 99999UL) ? totalRunSeconds + 36000UL : 99999UL * 3600UL;
-saveTotalRunTimeToEEPROM(); updateDisplay(); myTone(1500, 30, 0);
-}
-delay(10);
-}
-return;
-}
-if (currentMenuMode == 1 && speedLevel < 5) speedLevel++;
-else if (currentMenuMode == 2) runtimeMinutes = (runtimeMinutes + 5 > 180) ? 0 : runtimeMinutes + 5;
-else if (currentMenuMode == 3) emptyTimerMinutes = (emptyTimerMinutes + 1 > 10) ? 0 : emptyTimerMinutes + 1;
-else if (currentMenuMode == 4 && volumeLevel < 5) volumeLevel++;
-saveSettingsToEEPROM(); updateDisplay(); myTone(1300, 70, (currentMenuMode == 4) ? 1 : 0);
-while (digitalRead(PIN_SW_UP) == LOW) delay(10);
-}
-}
-if (digitalRead(PIN_SW_DOWN) == LOW) {
-delay(30);
-if (digitalRead(PIN_SW_DOWN) == LOW) {
-if (currentMenuMode == 0 || currentMenuMode == 90) {
-unsigned long waitStart = millis();
-while (digitalRead(PIN_SW_DOWN) == LOW && (millis() - waitStart < 150)) {
-if (digitalRead(PIN_SW_UP) == LOW || digitalRead(PIN_SW_MENU) == LOW) return;
-delay(10);
-}
-}
-lastButtonTime = millis();
-if (currentMenuMode == 90) { while (digitalRead(PIN_SW_DOWN) == LOW) delay(10); return; }
-if (currentMenuMode == 91) {
-unsigned long pressStart = millis(), hours = totalRunSeconds / 3600UL;
-if (hours >= 1UL) { totalRunSeconds -= 3600UL; saveTotalRunTimeToEEPROM(); updateDisplay(); myTone(1200, 50, 0); }
-else { totalRunSeconds = 0; saveTotalRunTimeToEEPROM(); updateDisplay(); myTone(1000, 50, 0); }
-while (digitalRead(PIN_SW_DOWN) == LOW) {
-if (millis() - pressStart >= LONG_PRESS_DELAY) {
-delay(AUTO_REPEAT_RATE); lastButtonTime = millis(); hours = totalRunSeconds / 3600UL;
-totalRunSeconds = (hours >= 10UL) ? totalRunSeconds - 36000UL : 0;
-saveTotalRunTimeToEEPROM(); updateDisplay(); myTone(1100, 30, 0);
-}
-delay(10);
-}
-return;
-}
-if (currentMenuMode == 1 && speedLevel > 1) speedLevel--;
-else if (currentMenuMode == 2) runtimeMinutes = (runtimeMinutes - 5 < 0) ? 180 : runtimeMinutes - 5;
-else if (currentMenuMode == 3) emptyTimerMinutes = (emptyTimerMinutes - 1 < 0) ? 10 : emptyTimerMinutes - 1;
-else if (currentMenuMode == 4 && volumeLevel > 0) volumeLevel--;
-saveSettingsToEEPROM(); updateDisplay(); myTone(1100, 70, (currentMenuMode == 4) ? 1 : 0);
-while (digitalRead(PIN_SW_DOWN) == LOW) delay(10);
-}
+try {
+const data = new TextEncoder().encode(cmd + "\n");
+if (rxChar.writeValueWithoutResponse) await rxChar.writeValueWithoutResponse(data);
+else await rxChar.writeValue(data);
+} catch (e) {
+try { await rxChar.writeValue(new TextEncoder().encode(cmd + "\n")); } catch (err) {}
 }
 }
