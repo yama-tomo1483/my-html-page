@@ -45,33 +45,36 @@
   }
   .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
   .neu-btn {
-    height: 72px; border: 2px solid transparent; border-radius: 22px; background: #e6e9ef;
+    height: 72px; border: 2.5px solid transparent; border-radius: 22px; background: #e6e9ef;
     box-shadow: 6px 6px 14px #c5c9d1, -6px -6px 14px #ffffff;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     font-size: 15px; font-weight: 800; color: #2d3436; cursor: pointer;
-    transition: all 0.1s ease;
+    transition: all 0.08s ease;
   }
   .neu-btn:active, .neu-btn.pressed {
-    background: #dfe3ea; border-color: #9aa5b1;
-    box-shadow: inset 5px 5px 10px #bfc4cd, inset -5px -5px 10px #ffffff;
-    color: #52606d; transform: scale(0.97);
+    background: #dce0e8 !important;
+    border-color: #8c96a4 !important;
+    box-shadow: inset 5px 5px 10px #bcc1cb, inset -5px -5px 10px #ffffff, 0 0 0 2px rgba(140,150,164,0.25) !important;
+    color: #4a5568 !important;
+    transform: scale(0.97);
   }
   .led-icon {
     width: 14px; height: 14px; border-radius: 4px; border: 2px solid #8395a7;
-    display: inline-block; flex-shrink: 0; transition: all 0.1s ease;
+    display: inline-block; flex-shrink: 0; transition: all 0.08s ease;
   }
-  .neu-btn:active .led-icon, .neu-btn.pressed .led-icon { background: #9aa5b1; border-color: #7b8794; }
+  .neu-btn:active .led-icon, .neu-btn.pressed .led-icon { background: #8c96a4; border-color: #718096; }
   .led-icon.on { background: #2ecc71 !important; border-color: #27ae60 !important; box-shadow: 0 0 8px #2ecc71; }
   .connect-btn {
-    width: 100%; height: 52px; border: 2px solid transparent; border-radius: 26px; background: #e6e9ef;
+    width: 100%; height: 52px; border: 2.5px solid transparent; border-radius: 26px; background: #e6e9ef;
     box-shadow: 6px 6px 14px #c5c9d1, -6px -6px 14px #ffffff;
     display: flex; align-items: center; justify-content: center; gap: 10px;
     font-size: 16px; font-weight: 800; color: #27ae60; cursor: pointer;
-    transition: all 0.1s ease;
+    transition: all 0.08s ease;
   }
   .connect-btn:active, .connect-btn.pressed {
-    background: #dfe3ea; border-color: #9aa5b1;
-    box-shadow: inset 5px 5px 10px #bfc4cd, inset -5px -5px 10px #ffffff;
+    background: #dce0e8 !important;
+    border-color: #8c96a4 !important;
+    box-shadow: inset 5px 5px 10px #bcc1cb, inset -5px -5px 10px #ffffff, 0 0 0 2px rgba(140,150,164,0.25) !important;
     transform: scale(0.98);
   }
   .dot { width: 12px; height: 12px; border-radius: 50%; background: #27ae60; box-shadow: 0 0 6px #27ae60; }
@@ -102,14 +105,14 @@
   </div>
 
   <div class="btn-grid">
-    <button class="neu-btn" onclick="pressBtn(this, 'RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
-    <button class="neu-btn" onclick="pressBtn(this, 'MENU')"><span class="led-icon"></span><span>MENU</span></button>
-    <button class="neu-btn" onclick="pressBtn(this, 'DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
-    <button class="neu-btn" onclick="pressBtn(this, 'UP')"><span class="led-icon"></span><span>↑ UP</span></button>
+    <button class="neu-btn" onpointerdown="animatePress(this)" onclick="pressBtn(this, 'RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
+    <button class="neu-btn" onpointerdown="animatePress(this)" onclick="pressBtn(this, 'MENU')"><span class="led-icon"></span><span>MENU</span></button>
+    <button class="neu-btn" onpointerdown="animatePress(this)" onclick="pressBtn(this, 'DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
+    <button class="neu-btn" onpointerdown="animatePress(this)" onclick="pressBtn(this, 'UP')"><span class="led-icon"></span><span>↑ UP</span></button>
   </div>
 
   <div>
-    <button class="connect-btn" id="connBtn" onclick="pressConnect(this)">
+    <button class="connect-btn" id="connBtn" onpointerdown="animatePress(this)" onclick="pressConnect(this)">
       <span class="dot" id="connDot"></span>
       <span id="connText">本機と通信開始</span>
     </button>
@@ -125,9 +128,6 @@ const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 let device = null, rxChar = null, txChar = null, rxBuf = "";
 let wakeLock = null, prevRun = 0, audioCtx = null;
 
-// ==========================================
-// 1. 自動スリープ防止 (Wake Lock)
-// ==========================================
 async function requestWakeLock() {
   try {
     if ("wakeLock" in navigator) {
@@ -146,9 +146,6 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("load", requestWakeLock);
 
-// ==========================================
-// 2. スマホ側アラーム音 ＆ バイブ通知
-// ==========================================
 function initAudio() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -159,7 +156,8 @@ function initAudio() {
 
 function playPhoneAlert(isWarning) {
   if ("vibrate" in navigator) {
-    navigator.vibrate(isWarning ? [300, 100, 300, 100, 500] : [200, 100, 200]);
+    if (isWarning) navigator.vibrate([300, 100, 300, 100, 300]);
+    else           navigator.vibrate([200, 100, 200]);
   }
   try {
     initAudio();
@@ -179,12 +177,9 @@ function playPhoneAlert(isWarning) {
   } catch (e) {}
 }
 
-// ==========================================
-// 3. ボタン演出 ＆ BLE通信（UUID検索で何号機でも接続）
-// ==========================================
 function animatePress(el) {
   el.classList.add("pressed");
-  setTimeout(() => el.classList.remove("pressed"), 160);
+  setTimeout(() => el.classList.remove("pressed"), 180);
 }
 
 function pressBtn(el, cmd) {
@@ -232,8 +227,8 @@ async function toggleConnect() {
   }
 }
 
-function onDisconnected() {document.getElementById("connBtn").classList.remove("connected");
-document.getElementById("connDot").classList.remove("connected");
+function onDisconnected() {
+  document.getElementById("connBtn").classList.remove("connected");document.getElementById("connDot").classList.remove("connected");
 document.getElementById("connText").innerText = "本機と通信開始";
 document.getElementById("statusMsg").innerText = "切断されました（Bluefyで再接続）";
 document.getElementById("devName").innerText = "NO DEVICE";
@@ -268,7 +263,6 @@ if (prevRun === 1) playPhoneAlert(true);
 prevRun = 0;
 return;
 }
-// 運転中(1)から自動停止(0)に変わった瞬間にスマホからも通知
 if (prevRun === 1 && d.run === 0) {
 playPhoneAlert(false);
 }
