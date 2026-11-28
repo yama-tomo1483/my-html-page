@@ -2,99 +2,47 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>KONAHIKI MEISTER</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100dvh;
-    background: #eef0f4; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-    display: flex; justify-content: center; align-items: center; overflow: hidden;
-  }
-  .panel {
-    width: 92%; max-width: 360px; height: 95dvh; max-height: 660px;
-    background: #e6e9ef; border-radius: 28px;
-    box-shadow: 10px 10px 24px #c8ccd4, -10px -10px 24px #ffffff;
-    padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: #636e72; }
-  .badge { background: #dfe3ea; padding: 3px 8px; border-radius: 10px; box-shadow: inset 2px 2px 4px #c5c9d1, inset -2px -2px 4px #ffffff; }
-  .badge.active { color: #27ae60; }
-  .manual-link {
-    text-decoration: none; color: #2d3436; background: #e6e9ef; padding: 4px 10px; border-radius: 12px;
-    box-shadow: 3px 3px 6px #c5c9d1, -3px -3px 6px #ffffff; font-size: 11px; font-weight: 800;
-  }
-  .manual-link:active { box-shadow: inset 2px 2px 4px #c5c9d1, inset -2px -2px 4px #ffffff; }
-  .header { text-align: center; margin-top: -4px; }
-  .title { font-size: 21px; font-weight: 800; letter-spacing: 2px; color: #2d3436; line-height: 1.15; margin: 0; }
-  .subtitle { font-size: 10px; font-weight: 700; letter-spacing: 3.5px; color: #636e72; margin-top: 3px; }
-  .lcd {
-    background: #0d170d; border-radius: 12px; padding: 10px 14px;
-    border: 3px solid #2c352c; box-shadow: inset 0 3px 8px rgba(0,0,0,0.85);
-    font-family: "Courier New", Courier, monospace; color: #39ff14;
-    text-shadow: 0 0 6px rgba(57, 255, 20, 0.65);
-  }
-  .lcd-row {
-    font-size: 17px; font-weight: bold; letter-spacing: 1px;
-    height: 23px; line-height: 23px; white-space: pre; overflow: hidden;
-  }
-  .lcd-row + .lcd-row { margin-top: 5px; border-top: 1px solid rgba(57,255,20,0.12); padding-top: 4px; }
-  .lcd-footer {
-    display: flex; justify-content: space-between; font-size: 11px; color: rgba(57, 255, 20, 0.75);
-    margin-top: 6px; padding-top: 4px; border-top: 1px dashed rgba(57,255,20,0.2);
-  }
-  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
-  .neu-btn {
-    height: 72px; border: 2.5px solid transparent; border-radius: 22px; background: #e6e9ef;
-    box-shadow: 6px 6px 14px #c5c9d1, -6px -6px 14px #ffffff;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    font-size: 15px; font-weight: 800; color: #2d3436; cursor: pointer;
-    transition: all 0.08s ease;
-  }
-  .neu-btn:active, .neu-btn.pressed {
-    background: #dce0e8 !important;
-    border-color: #8c96a4 !important;
-    box-shadow: inset 5px 5px 10px #bcc1cb, inset -5px -5px 10px #ffffff, 0 0 0 2px rgba(140,150,164,0.25) !important;
-    color: #4a5568 !important;
-    transform: scale(0.97);
-  }
-  .led-icon {
-    width: 14px; height: 14px; border-radius: 4px; border: 2px solid #8395a7;
-    display: inline-block; flex-shrink: 0; transition: all 0.08s ease;
-  }
-  .neu-btn:active .led-icon, .neu-btn.pressed .led-icon { background: #8c96a4; border-color: #718096; }
-  .led-icon.on { background: #2ecc71 !important; border-color: #27ae60 !important; box-shadow: 0 0 8px #2ecc71; }
-  .connect-btn {
-    width: 100%; height: 52px; border: 2.5px solid transparent; border-radius: 26px; background: #e6e9ef;
-    box-shadow: 6px 6px 14px #c5c9d1, -6px -6px 14px #ffffff;
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    font-size: 16px; font-weight: 800; color: #27ae60; cursor: pointer;
-    transition: all 0.08s ease;
-  }
-  .connect-btn:active, .connect-btn.pressed {
-    background: #dce0e8 !important;
-    border-color: #8c96a4 !important;
-    box-shadow: inset 5px 5px 10px #bcc1cb, inset -5px -5px 10px #ffffff, 0 0 0 2px rgba(140,150,164,0.25) !important;
-    transform: scale(0.98);
-  }
-  .dot { width: 12px; height: 12px; border-radius: 50%; background: #27ae60; box-shadow: 0 0 6px #27ae60; }
-  .dot.connected { background: #e74c3c; box-shadow: 0 0 6px #e74c3c; }
-  .connect-btn.connected { color: #e74c3c; }
-  .status-txt { text-align: center; font-size: 11px; color: #636e72; font-weight: 600; margin-top: 5px; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100dvh;background:#eef0f4;font-family:-apple-system,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.panel{width:92%;max-width:360px;height:95dvh;max-height:660px;background:#e6e9ef;border-radius:28px;box-shadow:10px 10px 24px #c8ccd4,-10px -10px 24px #fff;padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.top-bar{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;color:#636e72}
+.badge{background:#dfe3ea;padding:3px 8px;border-radius:10px;box-shadow:inset 2px 2px 4px #c5c9d1,inset -2px -2px 4px #fff}
+.badge.active{color:#27ae60}
+.manual-link{text-decoration:none;color:#2d3436;background:#e6e9ef;padding:4px 10px;border-radius:12px;box-shadow:3px 3px 6px #c5c9d1,-3px -3px 6px #fff;font-size:11px;font-weight:800}
+.header{text-align:center;margin-top:-4px}
+.title{font-size:21px;font-weight:800;letter-spacing:2px;color:#2d3436;line-height:1.15;margin:0}
+.subtitle{font-size:10px;font-weight:700;letter-spacing:3.5px;color:#636e72;margin-top:3px}
+.lcd{background:#0d170d;border-radius:12px;padding:10px 14px;border:3px solid #2c352c;box-shadow:inset 0 3px 8px rgba(0,0,0,.85);font-family:monospace;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.65)}
+.lcd-row{font-size:17px;font-weight:bold;letter-spacing:1px;height:23px;line-height:23px;white-space:pre;overflow:hidden}
+.lcd-row+.lcd-row{margin-top:5px;border-top:1px solid rgba(57,255,20,.12);padding-top:4px}
+.lcd-footer{display:flex;justify-content:space-between;font-size:11px;color:rgba(57,255,20,.75);margin-top:6px;padding-top:4px;border-top:1px dashed rgba(57,255,20,.2)}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.neu-btn{height:72px;border:3px solid transparent;border-radius:22px;background:#e6e9ef;box-shadow:6px 6px 14px #c5c9d1,-6px -6px 14px #fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:800;color:#2d3436;cursor:pointer;transition:all .08s}
+.neu-btn:active,.neu-btn.pressed{background:#d5dae3!important;border-color:#7f8c8d!important;box-shadow:inset 6px 6px 12px #b8bec8,inset -6px -6px 12px #fff!important;color:#4a5568!important;transform:scale(.96)}
+.led-icon{width:14px;height:14px;border-radius:4px;border:2px solid #8395a7;display:inline-block;flex-shrink:0}
+.neu-btn:active .led-icon,.neu-btn.pressed .led-icon{background:#7f8c8d;border-color:#5d6d7e}
+.led-icon.on{background:#2ecc71!important;border-color:#27ae60!important;box-shadow:0 0 8px #2ecc71}
+.connect-btn{width:100%;height:52px;border:3px solid transparent;border-radius:26px;background:#e6e9ef;box-shadow:6px 6px 14px #c5c9d1,-6px -6px 14px #fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:800;color:#27ae60;cursor:pointer;transition:all .08s}
+.connect-btn:active,.connect-btn.pressed{background:#d5dae3!important;border-color:#7f8c8d!important;box-shadow:inset 6px 6px 12px #b8bec8,inset -6px -6px 12px #fff!important;transform:scale(.97)}
+.dot{width:12px;height:12px;border-radius:50%;background:#27ae60;box-shadow:0 0 6px #27ae60}
+.dot.connected{background:#e74c3c;box-shadow:0 0 6px #e74c3c}
+.connect-btn.connected{color:#e74c3c}
+.status-txt{text-align:center;font-size:11px;color:#636e72;font-weight:600;margin-top:5px}
 </style>
 </head>
-<body>
+<body ontouchstart="">
 <div class="panel">
   <div class="top-bar">
     <span class="badge" id="wakeBadge">☀︎ スリープ防止待機</span>
-    <a class="manual-link" href="./manual.pdf" target="_blank" rel="noopener">📖 取扱説明書</a>
+    <a class="manual-link" href="./manual.pdf" target="_blank">📖 取扱説明書</a>
   </div>
-
   <div class="header">
     <h1 class="title">KONAHIKI<br>MEISTER</h1>
     <div class="subtitle">CONTROL PANEL</div>
   </div>
-
   <div class="lcd">
     <div class="lcd-row" id="line1">DISCONNECTED</div>
     <div class="lcd-row" id="line2">READY TO CONNECT</div>
@@ -103,198 +51,138 @@
       <span id="totalHours">TOTAL: --- H</span>
     </div>
   </div>
-
   <div class="btn-grid">
-    <button class="neu-btn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressBtn(this, 'RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
-    <button class="neu-btn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressBtn(this, 'MENU')"><span class="led-icon"></span><span>MENU</span></button>
-    <button class="neu-btn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressBtn(this, 'DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
-    <button class="neu-btn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressBtn(this, 'UP')"><span class="led-icon"></span><span>↑ UP</span></button>
+    <button type="button" class="neu-btn" onclick="pressBtn(this,'RUN')"><span class="led-icon" id="runLed"></span><span>RUN /<br>HOLD</span></button>
+    <button type="button" class="neu-btn" onclick="pressBtn(this,'MENU')"><span class="led-icon"></span><span>MENU</span></button>
+    <button type="button" class="neu-btn" onclick="pressBtn(this,'DOWN')"><span class="led-icon"></span><span>↓<br>DOWN</span></button>
+    <button type="button" class="neu-btn" onclick="pressBtn(this,'UP')"><span class="led-icon"></span><span>↑ UP</span></button>
   </div>
-
   <div>
-    <button class="connect-btn" id="connBtn" ontouchstart="animatePress(this)" onmousedown="animatePress(this)" onclick="pressConnect(this)">
+    <button type="button" class="connect-btn" id="connBtn" onclick="pressConnect(this)">
       <span class="dot" id="connDot"></span>
       <span id="connText">本機と通信開始</span>
     </button>
     <div class="status-txt" id="statusMsg">Bluefyで接続してください</div>
   </div>
 </div>
-
 <script>
-const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
-const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+const S_UUID="6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const R_UUID="6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+const T_UUID="6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+let dev=null,rxC=null,txC=null,buf="",wl=null,pRun=0,ac=null;
 
-let device = null, rxChar = null, txChar = null, rxBuf = "";
-let wakeLock = null, prevRun = 0, audioCtx = null;
-
-async function requestWakeLock() {
-  try {
-    if ("wakeLock" in navigator) {
-      wakeLock = await navigator.wakeLock.request("screen");
-      document.getElementById("wakeBadge").innerText = "☀︎ 画面常時点灯ON";
+async function reqWL(){
+  try{
+    if("wakeLock" in navigator){
+      wl=await navigator.wakeLock.request("screen");
+      document.getElementById("wakeBadge").innerText="☀︎ 画面常時点灯ON";
       document.getElementById("wakeBadge").classList.add("active");
-      wakeLock.addEventListener("release", function() {
-        document.getElementById("wakeBadge").innerText = "☀︎ スリープ防止待機";
-        document.getElementById("wakeBadge").classList.remove("active");
-      });
     }
-  } catch (e) {}
+  }catch(e){}
 }
-document.addEventListener("visibilitychange", function() {
-  if (document.visibilityState === "visible") requestWakeLock();
-});
-window.addEventListener("load", requestWakeLock);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")reqWL();});
+window.addEventListener("load",reqWL);
 
-function initAudio() {
-  try {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  } catch (e) {}
-}
-
-function playPhoneAlert(isWarning) {
-  try {
-    if ("vibrate" in navigator) {
-      if (isWarning) navigator.vibrate(Array.of(300, 100, 300, 100, 500));
-      else           navigator.vibrate(Array.of(200, 100, 200));
-    }
-    initAudio();
-    if (!audioCtx) return;
-    const notes = isWarning ? Array.of(880, 740, 880, 740) : Array.of(523, 659, 784, 1047);
-    notes.forEach(function(freq, i) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.16 + 0.14);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + i * 0.16);
-      osc.stop(audioCtx.currentTime + i * 0.16 + 0.15);
+function playAlert(warn){
+  try{
+    if("vibrate" in navigator)navigator.vibrate(warn?Array.of(300,100,300):Array.of(200,100,200));
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!ac&&AC)ac=new AC();
+    if(ac&&ac.state==="suspended")ac.resume();
+    if(!ac)return;
+    const ns=warn?Array.of(880,740,880):Array.of(523,659,784,1047);
+    ns.forEach(function(f,i){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.frequency.value=f;
+      g.gain.setValueAtTime(0.25,ac.currentTime+i*0.16);
+      g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+i*0.16+0.14);
+      o.connect(g);g.connect(ac.destination);
+      o.start(ac.currentTime+i*0.16);o.stop(ac.currentTime+i*0.16+0.15);
     });
-  } catch (e) {}
+  }catch(e){}
 }
 
-function animatePress(el) {
+function anim(el){
   el.classList.add("pressed");
-  setTimeout(function() { el.classList.remove("pressed"); }, 200);
+  setTimeout(function(){el.classList.remove("pressed");},220);
 }
+function pressBtn(el,cmd){anim(el);reqWL();sendCmd(cmd);}
+function pressConnect(el){anim(el);reqWL();togConn();}
 
-function pressBtn(el, cmd) {
-  initAudio();
-  requestWakeLock();
-  animatePress(el);
-  sendCmd(cmd);
-}
-
-function pressConnect(el) {
-  document.getElementById("statusMsg").innerText = "ボタン反応OK！検索開始...";
-  initAudio();
-  requestWakeLock();
-  animatePress(el);
-  toggleConnect();
-}
-
-async function toggleConnect() {
-  if (device && device.gatt.connected) {
-    device.gatt.disconnect();
-    return;
-  }
-  try {
-    const filterObj = { services: Array.of(SERVICE_UUID) };
-    device = await navigator.bluetooth.requestDevice({
-      filters: Array.of(filterObj),
-      optionalServices: Array.of(SERVICE_UUID)
+async function togConn(){
+  if(dev&&dev.gatt.connected){dev.gatt.disconnect();return;}
+  try{
+    document.getElementById("statusMsg").innerText="デバイス検索中...";
+    dev=await navigator.bluetooth.requestDevice({
+      filters:Array.of({services:Array.of(S_UUID)}),
+      optionalServices:Array.of(S_UUID)
     });
-    device.addEventListener("gattserverdisconnected", onDisconnected);
-    const server = await device.gatt.connect();
-    const service = await server.getPrimaryService(SERVICE_UUID);
-    rxChar = await service.getCharacteristic(RX_UUID);
-    txChar = await service.getCharacteristic(TX_UUID);
-    await txChar.startNotifications();
-    txChar.addEventListener("characteristicvaluechanged", onReceive);
-
+    dev.addEventListener("gattserverdisconnected",onDisc);
+    const sv=await dev.gatt.connect();
+    const sr=await sv.getPrimaryService(S_UUID);
+    rxC=await sr.getCharacteristic(R_UUID);
+    txC=await sr.getCharacteristic(T_UUID);
+    await txC.startNotifications();
+    txC.addEventListener("characteristicvaluechanged",onRecv);
     document.getElementById("connBtn").classList.add("connected");
     document.getElementById("connDot").classList.add("connected");
-    document.getElementById("connText").innerText = "通信切断";
-    document.getElementById("statusMsg").innerText = (device.name || "本機") + " と接続中";document.getElementById("devName").innerText = device.name || "CONNECTED";
-document.getElementById("line1").innerText = "CONNECTED";
-document.getElementById("line2").innerText = "SYNCING...";
-} catch (e) {
-document.getElementById("statusMsg").innerText = "接続エラー: " + e.message;
+    document.getElementById("connText").innerText="通信切断";
+    document.getElementById("statusMsg").innerText=(dev.name||"本機")+" 接続中";
+    document.getElementById("devName").innerText=dev.name||"CONNECTED";
+    document.getElementById("line1").innerText="CONNECTED";
+    document.getElementById("line2").innerText="SYNCING...";
+  }catch(e){
+    document.getElementById("statusMsg").innerText="エラー: "+e.message;
+  }
 }
+
+function onDisc(){
+  document.getElementById("connBtn").classList.remove("connected");
+  document.getElementById("connDot").classList.remove("connected");
+  document.getElementById("connText").innerText="本機と通信開始";
+  document.getElementById("statusMsg").innerText="切断されました";
+  document.getElementById("devName").innerText="NO DEVICE";
+  document.getElementById("line1").innerText="DISCONNECTED";
+  document.getElementById("line2").innerText="READY TO CONNECT";
+  document.getElementById("runLed").classList.remove("on");
+  pRun=0;
 }
-function onDisconnected() {
-document.getElementById("connBtn").classList.remove("connected");
-document.getElementById("connDot").classList.remove("connected");
-document.getElementById("connText").innerText = "本機と通信開始";
-document.getElementById("statusMsg").innerText = "切断されました（Bluefyで再接続）";
-document.getElementById("devName").innerText = "NO DEVICE";
-document.getElementById("line1").innerText = "DISCONNECTED";
-document.getElementById("line2").innerText = "READY TO CONNECT";
-document.getElementById("runLed").classList.remove("on");
-prevRun = 0;
+
+function onRecv(e){
+  buf+=new TextDecoder().decode(e.target.value);
+  let i;
+  while((i=buf.indexOf("\n"))>=0){
+    const l=buf.slice(0,i).trim();buf=buf.slice(i+1);
+    if(l.startsWith("{"))updLcd(l);
+  }
 }
-function onReceive(e) {
-rxBuf += new TextDecoder().decode(e.target.value);
-let idx;
-while ((idx = rxBuf.indexOf("\n")) >= 0) {
-const line = rxBuf.slice(0, idx).trim();
-rxBuf = rxBuf.slice(idx + 1);
-if (line.startsWith("{")) updateLcdFromJson(line);
+
+function updLcd(s){
+  try{
+    const d=JSON.parse(s),l1=document.getElementById("line1"),l2=document.getElementById("line2"),led=document.getElementById("runLed");
+    if(typeof d.hr!=="undefined")document.getElementById("totalHours").innerText="TOTAL: "+d.hr+" H";
+    if(d.emg===1){l1.innerText="MOTOR OVERHEAT !";l2.innerText="  WAIT COOL DOWN";led.classList.remove("on");if(pRun===1)playAlert(true);pRun=0;return;}
+    if(pRun===1&&d.run===0)playAlert(false);
+    pRun=d.run;
+    if(d.run===1){
+      led.classList.add("on");l1.innerText="Mill : Speed "+d.sp;
+      const t=(d.tm===0)?"Off ":(d.rem<10?" "+d.rem+"  ":(d.rem<100?" "+d.rem+" ":d.rem+" "));
+      l2.innerText="T:"+t+"Motor:"+d.tp+"°C";
+    }else{
+      led.classList.remove("on");
+      if(d.menu===0){l1.innerText="Ready for mill";l2.innerText="Mill Speed : "+d.sp;}
+      else if(d.menu===1){l1.innerText="Speed Setting";l2.innerText="  SPEED = "+d.sp;}
+      else if(d.menu===2){l1.innerText="Time Setting";l2.innerText=d.tm===0?"  TIME = Off":"  TIME = "+d.tm+"min";}
+      else if(d.menu===3){l1.innerText="Empty Auto Stop";l2.innerText=d.em===0?"  TIME = Off":"  TIME = "+d.em+"min";}
+      else if(d.menu===4){l1.innerText="Buzzer Volume";l2.innerText=d.vl===0?"  VOLUME = Off":"  VOLUME = "+d.vl;}else if(d.menu>=90){l1.innerText="Total Run Time";l2.innerText="  "+d.hr+" Hours";}
 }
+}catch(e){}
 }
-function updateLcdFromJson(jsonStr) {
-try {
-const d = JSON.parse(jsonStr);
-const l1 = document.getElementById("line1");
-const l2 = document.getElementById("line2");
-const led = document.getElementById("runLed");
-if (typeof d.hr !== "undefined") {
-document.getElementById("totalHours").innerText = "TOTAL: " + d.hr + " H";
-}
-if (d.emg === 1) {
-l1.innerText = "MOTOR OVERHEAT !";
-l2.innerText = "  WAIT COOL DOWN";
-led.classList.remove("on");
-if (prevRun === 1) playPhoneAlert(true);
-prevRun = 0;
-return;
-}
-if (prevRun === 1 && d.run === 0) {
-playPhoneAlert(false);
-}
-prevRun = d.run;
-if (d.run === 1) {
-led.classList.add("on");
-l1.innerText = "Mill : Speed " + d.sp;
-const tStr = (d.tm === 0) ? "Off " : (d.rem < 10 ? " " + d.rem + "  " : (d.rem < 100 ? " " + d.rem + " " : d.rem + " "));
-l2.innerText = "T:" + tStr + "Motor:" + d.tp + "°C";
-} else {
-led.classList.remove("on");
-if (d.menu === 0) { l1.innerText = "Ready for mill"; l2.innerText = "Mill Speed : " + d.sp; }
-else if (d.menu === 1) { l1.innerText = "Speed Setting"; l2.innerText = "  SPEED = " + d.sp; }
-else if (d.menu === 2) { l1.innerText = "Time Setting"; l2.innerText = d.tm === 0 ? "  TIME = Off" : "  TIME = " + d.tm + "min"; }
-else if (d.menu === 3) { l1.innerText = "Empty Auto Stop"; l2.innerText = d.em === 0 ? "  TIME = Off" : "  TIME = " + d.em + "min"; }
-else if (d.menu === 4) { l1.innerText = "Buzzer Volume"; l2.innerText = d.vl === 0 ? "  VOLUME = Off" : "  VOLUME = " + d.vl; }
-else if (d.menu >= 90) { l1.innerText = "Total Run Time"; l2.innerText = "  " + d.hr + " Hours"; }
-}
-} catch (err) {}
-}
-async function sendCmd(cmd) {
-if (!rxChar) {
-document.getElementById("statusMsg").innerText = "先に「本機と通信開始」を押してください";
-return;
-}
-try {
-const data = new TextEncoder().encode(cmd + "\n");
-if (rxChar.writeValueWithoutResponse) await rxChar.writeValueWithoutResponse(data);
-else await rxChar.writeValue(data);
-} catch (e) {
-try { await rxChar.writeValue(new TextEncoder().encode(cmd + "\n")); } catch (err) {}
-}
+async function sendCmd(c){
+if(!rxC){document.getElementById("statusMsg").innerText="先に「本機と通信開始」を押してください";return;}
+try{
+const data=new TextEncoder().encode(c+"\n");
+if(rxC.writeValueWithoutResponse)await rxC.writeValueWithoutResponse(data);
+else await rxC.writeValue(data);
+}catch(e){try{await rxC.writeValue(new TextEncoder().encode(c+"\n"));}catch(err){}}
 }
