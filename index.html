@@ -2,10 +2,156 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=manual.pdf">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KONAHIKI MEISTER SB 取扱説明書</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:0;background:#f4f5f7;color:#222;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.6}
+  .wrap{max-width:680px;margin:0 auto;padding:16px}
+  .doc-header{background:#2d3436;color:#fff;padding:18px 20px;border-radius:14px;margin-bottom:16px}
+  .doc-header h1{margin:0;font-size:20px;letter-spacing:1px}
+  .doc-header p{margin:4px 0 0;font-size:12px;color:#dfe6e9}
+  .card{background:#fff;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+  h2{margin:0 0 12px;font-size:17px;border-left:5px solid #27ae60;padding-left:10px;color:#2d3436}
+  h3{margin:14px 0 6px;font-size:14px;color:#27ae60}
+  .svg-box{width:100%;text-align:center;margin:10px 0;background:#fafafa;border:1px solid #eee;border-radius:10px;padding:8px}
+  .svg-box img{max-width:100%;height:auto;display:block;margin:0 auto}
+  .lcd{background:#1b261b;color:#39ff14;font-family:monospace;font-size:15px;font-weight:bold;padding:10px 14px;border-radius:8px;border:2px solid #3c4a3c;line-height:1.4;margin:8px 0;letter-spacing:0.5px}
+  .lcd.warn{border-color:#e74c3c;color:#ff7675}
+  .step-box{border-bottom:1px solid #eee;padding-bottom:12px;margin-bottom:12px}
+  .step-box:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+  .badge{display:inline-block;background:#2d3436;color:#fff;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:4px;margin-right:6px}
+  .badge.green{background:#27ae60}
+  .badge.red{background:#e74c3c}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+  th,td{border:1px solid #dfe6e9;padding:8px 10px;text-align:left}
+  th{background:#f1f2f6;font-weight:bold}
+  .note{font-size:12px;color:#555;background:#f8f9fa;padding:10px 12px;border-radius:8px;margin-top:8px}
+  .tip-box{background:#eefaf3;border:1px solid #b8e9cc;padding:14px;border-radius:10px;font-size:13px}
+  .tip-box strong{color:#1e8449}
+</style>
 </head>
 <body>
-<p>取扱説明書を開いています... 開かない場合は <a href="manual.pdf">こちらをタップ</a> してください。</p>
+<div class="wrap">
+
+  <div class="doc-header">
+    <h1>KONAHIKI MEISTER SB</h1>
+    <p>オンライン取扱説明書 — 操作パネル・機能ガイド</p>
+  </div>
+
+  <!-- 1. 操作パネルと環境の明るさ -->
+  <div class="card">
+    <h2>1. 操作パネルと「環境の明るさ」表示</h2>
+    <p style="font-size:13px;margin-top:0">運転中の液晶右上には、周囲の明るさ（粉検知センサーの状態）を示すマークが表示されます。</p>
+
+    <!-- イラレ書き出しSVGを置く場合は以下のファイル名でGitHubにアップ -->
+    <div class="svg-box">
+      <img src="panel_overview.svg" alt="操作パネル全体図（イラレSVG配置枠）" onerror="this.style.display='none'">
+      <div style="font-size:11px;color:#888">※ イラレから書き出した <b>panel_overview.svg</b> をアップロードするとここに自動表示されます</div>
+    </div>
+
+    <table>
+      <tr><th>マーク</th><th>環境の明るさ</th><th>センサー状態</th></tr>
+      <tr><td>❖（点滅）</td><td>明るすぎる</td><td>空挽き防止センサー感知不能<br><span style="color:#d63031;font-size:11px">※ 暗い環境へ移動してください</span></td></tr>
+      <tr><td>⊞</td><td>明るい</td><td>適切</td></tr>
+      <tr><td>▦</td><td>薄暗い</td><td>最適</td></tr>
+      <tr><td>■</td><td>暗い</td><td>適切</td></tr>
+    </table>
+  </div>
+
+  <!-- 2. 基本操作の流れ -->
+  <div class="card">
+    <h2>2. 基本操作の流れ</h2>
+
+    <div class="step-box">
+      <div><span class="badge">POWER</span><strong>主電源を入れる（運転待機画面）</strong></div>
+      <div class="lcd">Ready for mill<br>Mill Speed : 5</div>
+      <div style="font-size:13px">電源を入れると運転待機画面になります。</div>
+    </div>
+
+    <div class="step-box">
+      <div><span class="badge green">RUN</span><strong>運転を開始する（停止する）</strong></div>
+      <div class="lcd">Calibrating...<br>  Total : 1125 H</div>
+      <div style="font-size:13px">開始時に約2秒間センサー自動調整を行い、累積運転時間（Total）を表示してから回転を始めます。</div>
+      <div class="lcd">Mill : Speed 5 ▦<br>T:123 Motor:29°C</div>
+      <div style="font-size:13px"><strong>T</strong>：タイマー残り時間（分） ／ <strong>Motor</strong>：モーター温度</div>
+    </div>
+
+    <div class="step-box">
+      <div><span class="badge">MENU</span><strong>各種設定を変更する（▲ ▼ で値変更）</strong></div>
+      <p style="font-size:12px;color:#555;margin:4px 0">待機画面で <b>MENU</b> を押すごとに項目が切り替わります。操作後5秒で待機画面に戻ります。</p>
+
+      <h3>① 石臼の回転速度（1〜5）</h3>
+      <div class="lcd">Speed Setting<br>  SPEED = 5</div>
+      <div style="font-size:12px">1（遅い）〜 5（速い）を設定します。</div>
+
+      <h3>② 運転時間タイマー（Off 〜 180分）</h3>
+      <div class="lcd">Time Setting<br>  TIME = 180min</div>
+      <div style="font-size:12px">設定時間が経過すると自動で停止します（Off で連続運転）。</div>
+
+      <h3>③ 空挽き防止センサー停止時間（Off 〜 10分）</h3>
+      <div class="lcd">Empty Auto Stop<br>  TIME = 5min</div>
+      <div style="font-size:12px">原料切れ・詰まり等で粉が落ちなくなってから停止するまでの時間を設定します。</div>
+
+      <h3>④ 警告音の音量（Off 〜 5）</h3>
+      <div class="lcd">Buzzer Volume<br>  VOLUME = 3</div>
+      <div style="font-size:12px">完了音・警告音の音量を調整します（Off で無音）。</div>
+
+      <h3>⑤ Wi-Fi 機能の ON / Off</h3>
+      <div class="lcd">Wi-Fi Setting<br>  Wi-Fi = ON</div>
+      <div style="font-size:12px">スマートフォン操作用 Wi-Fi の有効／無効を切り替えます。</div>
+    </div>
+  </div>
+
+  <!-- 3. 終了・警告表示 -->
+  <div class="card">
+    <h2>3. 自動停止・警告表示について</h2>
+    <div class="step-box">
+      <div class="lcd">MILL FINISHED</div>
+      <div style="font-size:13px">設定した運転タイマー時間で正常終了しました。</div>
+    </div>
+    <div class="step-box">
+      <div class="lcd">EMPTY AUTO STOP<br>           !!</div>
+      <div style="font-size:13px">原料が空になり、空挽き防止タイマーで自動停止しました。</div>
+    </div>
+    <div class="step-box">
+      <div><span class="badge red">警告</span><strong>製粉された粉がパイプまで迫り上がった時</strong></div>
+      <div class="lcd warn">!! PIPE FULL !!</div>
+      <div style="font-size:13px">排出口の粉をかき出してから運転を再開してください。</div>
+    </div>
+    <div class="step-box">
+      <div><span class="badge red">警告</span><strong>モーター温度が70℃に達した時</strong></div>
+      <div class="lcd warn">MOTOR OVERHEAT !<br>  WAIT COOL DOWN</div>
+      <div style="font-size:13px">保護のため自動停止します。冷却ファンが回りますので<strong>主電源を切らずに</strong>60℃以下になるまでお待ちください。</div>
+    </div>
+  </div>
+
+  <!-- 4. センサー感度調整 -->
+  <div class="card">
+    <h2>4. センサーの感度を変えたい時</h2>
+    <p style="font-size:13px;margin-top:0">※ 本機のボタンからのみ操作できます（スマートフォンからは操作できません）。</p>
+    <div class="lcd">L:134          ■<br>V:500  SET [MID]</div>
+    <div class="note">
+      <strong>操作方法：</strong><br>
+      1. 運転中に本機の <b>MENU</b> ボタンを <b>3秒長押し</b> します（解除は MENU 短押し）。<br>
+      2. <b>▼</b> / <b>▲</b> ボタンで感度を5段階に切り替えられます：<br>
+      <b>[HI+]</b> 超好感度 ／ <b>[HI ]</b> 高感度 ／ <b>[MID]</b> 標準 ／ <b>[LOW]</b> 低感度 ／ <b>[LO-]</b> 超低感度
+    </div>
+  </div>
+
+  <!-- 5. スマホ操作・自動ロックについて -->
+  <div class="card">
+    <h2>5. スマートフォン操作時のご注意</h2>
+    <div class="tip-box">
+      <strong>【スマートフォンの画面自動ロック（スリープ）について】</strong><br>
+      スマートフォンの省電力・セキュリティ仕様により、操作をしない状態が続くと画面が自動的にロックされ、通信およびスマホ側からの完了・異常通知音が一時停止します（※本機本体のブザー音はロック中でも鳴動します）。<br><br>
+      <strong>● 普段お使いのスマホをご使用の場合</strong><br>
+      常時モニターや通知音をご利用の際は、スマホの「設定」から「画面の自動ロック」を「なし（または長め）」に変更するか、必要に応じてロックを解除して画面を再表示してください。<br><br>
+      <strong>● おすすめのご使用方法（専用子機としての活用）</strong><br>
+      使わなくなった古いスマートフォン（SIMカードなし・Wi-Fi接続のみ可）をお手元にお持ちの場合は、<strong>「画面の自動ロック：なし」</strong>に設定したうえで本機専用のワイヤレス操作パネルとしてご活用いただくと、毎回設定を変更する手間なく快適にご利用いただけます。
+    </div>
+  </div>
+
+</div>
 </body>
 </html>
